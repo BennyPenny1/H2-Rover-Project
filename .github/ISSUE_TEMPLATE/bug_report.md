@@ -8,22 +8,25 @@ type: Bug
 
 ---
 
-### Description
+## Description
 A clear and concise description of what the bug is.
 
-### To Reproduce
+---
+
+## To Reproduce
 Steps to reproduce the behavior:
 1. Click...
 2. Do ___ with the Rover...
 
-### Expected behavior
+---
+
+## Expected behavior
 A clear and concise description of what you expected to happen.
 
-### Screenshots
-If applicable, add screenshots to help explain your problem.
+---
 
-### Additional context
-Add any other context about the problem here.
+## Screenshots & Additional Context
+If applicable, add screenshots and any other context to help explain your problem.
 
 **Bug Report Checklist (Delete before posting)**
 - [ ] I have filled in the above template
