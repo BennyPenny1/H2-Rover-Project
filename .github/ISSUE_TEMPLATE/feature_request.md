@@ -8,15 +8,15 @@ type: Feature
 
 ---
 
-**Is your feature request related to a problem? Please describe.**
+### Problem
 A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]
 
-**Describe the solution you'd like**
+### Solution
 A clear and concise description of what you want to happen.
 
-**Additional context**
+### Additional context
 Add any other context or screenshots about the feature request here.
 
-**Feature Request Checklist (Delete before Posting)**
-- [ ] I have answered the questions above
-- [ ] I have added the software or hardware label
+**Bug Report Checklist (Delete before posting)**
+- [ ] I have filled in the above template
+- [ ] I have added either software of hardware label
