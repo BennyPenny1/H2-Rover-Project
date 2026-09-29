@@ -12,10 +12,12 @@ Project documentation, including design information and other project materials,
 
 ## Team
 
-- **Benjamin Raines**
-- **Bill Zhu**
-- **Chibuikem Chukwu**
-- **Braden Peck**
-- **Sreekrishna Kannan**
+| Team Member            | School Email        | Phone            |
+| ---------------------- |---------------------|------------------|
+| **Benjamin Raines**    | `ps20655@umbc.edu`  | `(443)-534-5244` |
+| **Bill Zhu**           | `billz1@umbc.edu`   | `(301)-256-6409` |
+| **Chibuikem Chukwu**   | `oh86211@umbc.edu`  | `(267)-392-9110` |
+| **Braden Peck**        | `bpeck1@umbc.edu`   | `(443)-613-9770` |
+| **Sreekrishna Kannan** | `skannan2@umbc.edu` | `(240)-917-8969` |
 
 **ENES 101**
