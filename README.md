@@ -8,7 +8,7 @@ The rover is designed to use a hydrogen fuel cell to power the sensors for navig
 
 ## Documentation
 
-Project documentation, including design information, testing, and other project materials, can be found in the [`documentation`](documentation/) directory.
+Project documentation, including design information and other project materials, can be found in the [`documentation`](documentation/) directory.
 
 ## Team
 
