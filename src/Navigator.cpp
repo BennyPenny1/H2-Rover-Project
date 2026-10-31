@@ -1,0 +1,245 @@
+﻿#include "Navigator.h"
+#include "ArduinoLog.h"
+
+
+Navigator::Navigator(MotorControl& motorControl, ColorSensor& colorSensor)
+    : _motorControl(motorControl), _colorSensor(colorSensor)
+{
+}
+
+void Navigator::travelLine(Color straight, Color destination, Color right, Color left)
+{
+    bool reachedDestination = false;
+
+    Color previousColor = Color::Unknown;
+    Color currentColor = Color::Unknown;
+
+    while (!reachedDestination)
+    {
+        Log.trace("---------start of iteration-----------");
+
+        currentColor = _readColor();
+
+        if (currentColor == destination)
+        {
+            Log.trace("Reached Destination");
+            reachedDestination = true;
+        }
+        else if (currentColor == right) // turn left
+        {
+            Log.trace("Turning left");
+            _arc(false);
+            previousColor = right;
+        }
+        else if (currentColor == left) // turn right
+        {
+            Log.trace("Turning right");
+            _arc(true);
+            previousColor = left;
+        }
+        else if (currentColor == straight)
+        {
+            Log.trace("Going straight");
+            _straight();
+            previousColor = straight;
+        }
+        else
+        {
+            Log.trace("Pivoting %s", previousColor == left ? "right" : "left");
+            _pivot(previousColor == left);
+        }
+
+        Log.trace("---------end of iteration-----------");
+    }
+}
+
+void Navigator::travelLine(Color straight, Color destination)
+{
+    bool reachedDestination = false;
+
+    constexpr uint8_t DRIFT_STEPS = 2; // number of arc adjustments before declaring lost
+    bool isLost = false;
+    bool turnRight = true;
+    uint8_t sweep = DRIFT_STEPS;
+    uint8_t stepsTaken = 0;
+    Color currentColor = Color::Unknown;
+
+    while (!reachedDestination)
+    {
+        Log.trace("---------start of iteration-----------");
+        currentColor = _readColor();
+
+        if (currentColor == destination)
+        {
+            Log.trace("Reached Destination");
+            reachedDestination = true;
+        }
+        else if (currentColor == straight)
+        {
+            Log.trace("Going Straight");
+            if (isLost)
+            {
+                turnRight = !turnRight;
+                Log.info("Was just lost, so flipping turn direction to %s", turnRight ? "right" : "left");
+            }
+            isLost = false;
+            sweep = DRIFT_STEPS;
+            stepsTaken = 0;
+            _straight();
+        }
+        else if (!isLost) // arc adjustment
+        {
+            if (stepsTaken < DRIFT_STEPS)
+            {
+                Log.trace("Arcing to %s", turnRight ? "right" : "left");
+                _arc(turnRight);
+                stepsTaken++;
+            }
+            else // arc adjustments didnt work, switch to searching in place
+            {
+                isLost = true;
+                turnRight = !turnRight;
+                Log.info("Determined Rover is lost. Sweep Direction: %s", turnRight ? "right" : "left");
+                stepsTaken = 0;
+            }
+        }
+        else // lost so sweep in place
+        {
+            if (stepsTaken < sweep)
+            {
+                Log.trace("Sweeping to the %s", turnRight ? "right" : "left");
+                _pivot(turnRight);
+                stepsTaken++;
+            }
+            else // sweep the other direction and widen the number of steps
+            {
+                turnRight = !turnRight;
+                sweep++;
+                stepsTaken = 0;
+                Log.trace("Sweeping in other direction. Direction: %s, Sweep Steps: %i", turnRight ? "right" : "left",
+                          sweep);
+            }
+        }
+
+        Log.trace("---------end of iteration-----------");
+    }
+}
+
+void Navigator::turnUntil(Color destination, bool turnRight)
+{
+    bool reachedDestination = false;
+    Color currentColor = Color::Unknown;
+
+    while (!reachedDestination) // turn left incrementally until find desired line
+    {
+        Log.trace("---------start of iteration-----------");
+
+        currentColor = _readColor();
+
+        if (currentColor == destination)
+        {
+            Log.trace("Reached Destination");
+            reachedDestination = true;
+            break;
+        }
+        else // need to turn more
+        {
+            Log.trace("Pivoting %s", turnRight ? "right" : "left");
+
+            _pivot(turnRight);
+        }
+        Log.trace("---------end of iteration-----------");
+    }
+}
+
+void Navigator::setDriveMode(DriveMode driveMode)
+{
+    _driveMode = driveMode;
+}
+
+DriveMode Navigator::driveMode()
+{
+    return _driveMode;
+}
+
+
+void Navigator::_arc(bool turnRight)
+{
+    uint8_t forwardPwm, turnPwm;
+
+    switch (_driveMode)
+    {
+    case DriveMode::Terrain:
+        forwardPwm = MotorPwm::STRAIGHT_PWM * MotorPwm::STRAIGHT_OBSTACLE_MULTIPLIER;
+        turnPwm = MotorPwm::TURN_PWM * MotorPwm::TURN_OBSTACLE_MULTIPLIER;
+        break;
+    default:
+        forwardPwm = MotorPwm::STRAIGHT_PWM;
+        turnPwm = MotorPwm::TURN_PWM;
+        break;
+    }
+
+    if (turnRight)
+    {
+        _motorControl.forward(forwardPwm, turnPwm);
+    }
+    else
+    {
+        _motorControl.forward(turnPwm, forwardPwm);
+    }
+
+    delay(MotorTiming::ARC_STEP_MS);
+}
+
+void Navigator::_pivot(bool turnRight)
+{
+    uint8_t turnPwm;
+
+    switch (_driveMode)
+    {
+    case DriveMode::Terrain:
+        turnPwm = MotorPwm::TURN_PWM * MotorPwm::TURN_OBSTACLE_MULTIPLIER;
+        break;
+    default:
+        turnPwm = MotorPwm::TURN_PWM;
+        break;
+    }
+
+    if (turnRight)
+    {
+        _motorControl.right(turnPwm);
+    }
+    else
+    {
+        _motorControl.left(turnPwm);
+    }
+
+    delay(MotorTiming::PIVOT_STEP_MS);
+}
+
+void Navigator::_straight()
+{
+    uint8_t forwardPwm;
+    switch (_driveMode)
+    {
+    case DriveMode::Terrain:
+        forwardPwm = MotorPwm::STRAIGHT_PWM * MotorPwm::STRAIGHT_OBSTACLE_MULTIPLIER;
+        break;
+    default:
+        forwardPwm = MotorPwm::STRAIGHT_PWM;
+        break;
+    }
+
+    _motorControl.forward(forwardPwm, forwardPwm);
+    delay(MotorTiming::FORWARD_STEP_MS);
+}
+
+Color Navigator::_readColor()
+{
+    _motorControl.stop();
+    delay(MotorTiming::SETTLE_MS);
+
+    Color color = _colorSensor.readColor();
+    Log.verbose("Read Color: %s", toString(color));
+    return color;
+}

@@ -70,3 +70,6 @@ Testing/
 # editor folders
 .idea/
 .vscode/
+
+.pio/
+
