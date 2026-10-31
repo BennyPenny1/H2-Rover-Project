@@ -1,7 +1,6 @@
 ﻿#ifndef H2_ROVER_PROJECT_MOTORCONTROL_H
 #define H2_ROVER_PROJECT_MOTORCONTROL_H
 
-#include <cstdint>
 #include "Arduino.h"
 #include "Motor.h"
 
@@ -16,7 +15,7 @@ namespace MotorPwm
 
 namespace MotorTiming
 {
-    constexpr uint16_t FORWARD_STEP_MS = 40; // going straight forward
+    constexpr uint16_t STRAIGHT_STEP_MS = 40; // going straight forward
     constexpr uint16_t ARC_STEP_MS = 40; // forward arc while making a turning adjustment
     constexpr uint16_t PIVOT_STEP_MS = 40; // turning in place
     constexpr uint16_t SETTLE_MS = 10; // time it takes for rover to stop rolling

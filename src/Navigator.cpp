@@ -231,7 +231,7 @@ void Navigator::_straight()
     }
 
     _motorControl.forward(forwardPwm, forwardPwm);
-    delay(MotorTiming::FORWARD_STEP_MS);
+    delay(MotorTiming::STRAIGHT_STEP_MS);
 }
 
 Color Navigator::_readColor()

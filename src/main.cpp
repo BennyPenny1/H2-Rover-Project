@@ -18,7 +18,7 @@ Navigator navigator(motorControl, colorSensor);
 void setup()
 {
     Serial.begin(9600);
-    Log.begin(LOG_LEVEL_WARNING, &Serial);
+    Log.begin(LOG_LEVEL_INFO, &Serial);
 
     tempSensor.begin();
     colorSensor.begin();
