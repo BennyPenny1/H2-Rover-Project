@@ -19,7 +19,8 @@ public:
     DriveMode driveMode();
 
     void travelLine(Color straight, Color destination);
-    void travelLine(Color straight, Color destination, Color right, Color left);
+    void travelLine(Color right, Color left, Color destination);
+    void travelLine(Color right, Color left, Color straight, Color destination);
 
     void turnUntil(Color destination, bool turnRight = false);
 

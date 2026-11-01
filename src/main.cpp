@@ -35,7 +35,7 @@ void loop()
     delay(5000);
 
     Log.info("Travelling first segment");
-    navigator.travelLine(Color::Purple, Color::Blue, Color::Green, Color::Yellow);
+    navigator.travelLine(Color::Green, Color::Yellow, Color::Purple, Color::Blue);
 
     Log.info("Turning");
     navigator.turnUntil(Color::Black);
@@ -45,7 +45,7 @@ void loop()
 
     Log.info("Travelling terrain segment");
     navigator.setDriveMode(DriveMode::Terrain);
-    navigator.travelLine(Color::Purple, Color::Blue, Color::Green, Color::Yellow);
+    navigator.travelLine(Color::Green, Color::Yellow, Color::Purple, Color::Blue);
 
     Log.info("Finished Course");
 

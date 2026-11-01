@@ -7,7 +7,7 @@ Navigator::Navigator(MotorControl& motorControl, ColorSensor& colorSensor)
 {
 }
 
-void Navigator::travelLine(Color straight, Color destination, Color right, Color left)
+void Navigator::travelLine(Color right, Color left, Color straight, Color destination)
 {
     bool reachedDestination = false;
 
@@ -27,13 +27,13 @@ void Navigator::travelLine(Color straight, Color destination, Color right, Color
         }
         else if (currentColor == right) // turn left
         {
-            Log.trace("Turning left");
+            Log.trace("Arcing left");
             _arc(false);
             previousColor = right;
         }
         else if (currentColor == left) // turn right
         {
-            Log.trace("Turning right");
+            Log.trace("Arcing right");
             _arc(true);
             previousColor = left;
         }
@@ -45,7 +45,47 @@ void Navigator::travelLine(Color straight, Color destination, Color right, Color
         }
         else
         {
-            Log.trace("Pivoting %s", previousColor == left ? "right" : "left");
+            Log.trace("Previous Color: %s\nPivoting %s", toString(previousColor), previousColor == left ? "right" : "left");
+            _pivot(previousColor == left);
+        }
+
+        Log.trace("---------end of iteration-----------");
+    }
+}
+
+void Navigator::travelLine(Color right, Color left, Color destination)
+{
+    bool reachedDestination = false;
+
+    Color previousColor = Color::Unknown;
+    Color currentColor = Color::Unknown;
+
+    while (!reachedDestination)
+    {
+        Log.trace("---------start of iteration-----------");
+
+        currentColor = _readColor();
+
+        if (currentColor == destination)
+        {
+            Log.trace("Reached Destination");
+            reachedDestination = true;
+        }
+        else if (currentColor == right) // turn left
+        {
+            Log.trace("Arcing left");
+            _arc(false);
+            previousColor = right;
+        }
+        else if (currentColor == left) // turn right
+        {
+            Log.trace("Arcing right");
+            _arc(true);
+            previousColor = left;
+        }
+        else
+        {
+            Log.trace("Previous Color: %s\nPivoting %s", toString(previousColor), previousColor == left ? "right" : "left");
             _pivot(previousColor == left);
         }
 
