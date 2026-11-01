@@ -1,0 +1,97 @@
+﻿#include <Arduino.h>
+
+#include "ArduinoLog.h"
+#include "Motor.h"
+#include "MotorControl.h"
+#include "Pins.h"
+
+Motor rightMotor(Pins::RIGHT_MOTOR_INPUT1, Pins::RIGHT_MOTOR_INPUT2, Pins::RIGHT_MOTOR_PWM);
+Motor leftMotor(Pins::LEFT_MOTOR_INPUT1, Pins::LEFT_MOTOR_INPUT2, Pins::LEFT_MOTOR_PWM);
+MotorControl motorControl(rightMotor, leftMotor, Pins::MOTOR_STANDBY);
+
+constexpr uint8_t ITERATIONS = 10;
+bool terrain = false;
+
+const uint8_t straightPwm = terrain
+                                ? MotorPwm::STRAIGHT_PWM * MotorPwm::STRAIGHT_OBSTACLE_MULTIPLIER
+                                : MotorPwm::STRAIGHT_PWM;
+
+const uint8_t turnPwm = terrain ? MotorPwm::TURN_PWM * MotorPwm::TURN_OBSTACLE_MULTIPLIER : MotorPwm::TURN_PWM;
+
+
+void setup()
+{
+    Serial.begin(9600);
+    Log.begin(LOG_LEVEL_VERBOSE, &Serial);
+
+    motorControl.begin();
+}
+
+void loop()
+{
+    motorControl.arm();
+
+    Log.info("Going forward");
+    for (int i = 0; i < ITERATIONS; i++)
+    {
+        motorControl.forward(straightPwm,straightPwm);
+        delay(MotorTiming::STRAIGHT_STEP_MS);
+        motorControl.stop();
+        delay(MotorTiming::SETTLE_MS);
+    }
+    delay(500);
+
+    Log.info("Going backward");
+    for (int i = 0; i < ITERATIONS; i++)
+    {
+        motorControl.backward(straightPwm, straightPwm);
+        delay(MotorTiming::STRAIGHT_STEP_MS);
+        motorControl.stop();
+        delay(MotorTiming::SETTLE_MS);
+    }
+    delay(500);
+
+    Log.info("Pivoting right");
+    for (int i = 0; i < ITERATIONS; i++)
+    {
+        motorControl.right(turnPwm);
+        delay(MotorTiming::PIVOT_STEP_MS);
+        motorControl.stop();
+        delay(MotorTiming::SETTLE_MS);
+    }
+    delay(500);
+
+    Log.info("Pivoting left");
+    for (int i = 0; i < ITERATIONS; i++)
+    {
+        motorControl.left(turnPwm);
+        delay(MotorTiming::PIVOT_STEP_MS);
+        motorControl.stop();
+        delay(MotorTiming::SETTLE_MS);
+    }
+    delay(500);
+
+    Log.info("Arcing right");
+    for (int i = 0; i < ITERATIONS; i++)
+    {
+        motorControl.forward(straightPwm, turnPwm);
+        delay(MotorTiming::ARC_STEP_MS);
+        motorControl.stop();
+        delay(MotorTiming::SETTLE_MS);
+    }
+    delay(500);
+
+    Log.info("Arcing left");
+    for (int i = 0; i < ITERATIONS; i++)
+    {
+        motorControl.forward(turnPwm, straightPwm);
+        delay(MotorTiming::ARC_STEP_MS);
+        motorControl.stop();
+        delay(MotorTiming::SETTLE_MS);
+    }
+    delay(500);
+
+    motorControl.disarm();
+    Log.info("Finished");
+    delay(500);
+}

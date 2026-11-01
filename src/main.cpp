@@ -23,17 +23,16 @@ void setup()
     tempSensor.begin();
     colorSensor.begin();
     motorControl.begin();
-    motorControl.arm();
 }
 
 void loop()
 {
+    motorControl.arm();
+
     delay(5000);
     float humidity = tempSensor.readHumidity();
     float temperature = tempSensor.readTemperature();
     delay(5000);
-
-    Log.info("Humidity: %f\nTemperature: %f", humidity, temperature);
 
     Log.info("Travelling first segment");
     navigator.travelLine(Color::Purple, Color::Blue, Color::Green, Color::Yellow);

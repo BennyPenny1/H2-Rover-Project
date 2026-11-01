@@ -240,6 +240,5 @@ Color Navigator::_readColor()
     delay(MotorTiming::SETTLE_MS);
 
     Color color = _colorSensor.readColor();
-    Log.verbose("Read Color: %s", toString(color));
     return color;
 }

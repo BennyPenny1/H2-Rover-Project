@@ -20,9 +20,11 @@ Color ColorSensor::readColor()
     delay(60);
     float r, g, b;
     _colorSensor.getRGB(&r, &g, &b);
-    Log.verbose("%s r: %d, g: %d, b: %d", __FUNCTION__, r, g, b);
+    Log.verbose("r: %d, g: %d, b: %d", r, g, b);
     _colorSensor.setInterrupt(true);
-    return RGBtoColor(r, g, b);
+    Color color = RGBtoColor(r, g, b);
+    Log.trace("Color: %s",  toString(color));
+    return color;
 }
 
 Color ColorSensor::RGBtoColor(float r, float g, float b)
