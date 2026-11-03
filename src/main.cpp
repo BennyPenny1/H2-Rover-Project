@@ -6,14 +6,18 @@
 #include "Pins.h"
 #include "TemperatureSensor.h"
 #include "ArduinoLog.h"
+#include "Button.h"
 #include "Navigator.h"
+#include "TurbiditySensor.h"
 
 TemperatureSensor temperatureSensor(Pins::TEMPERATURE_SENSOR);
+TurbiditySensor turbiditySensor(Pins::TURBIDITY_SENSOR);
 ColorSensor colorSensor;
 Motor rightMotor(Pins::RIGHT_MOTOR_INPUT1, Pins::RIGHT_MOTOR_INPUT2, Pins::RIGHT_MOTOR_PWM);
 Motor leftMotor(Pins::LEFT_MOTOR_INPUT1, Pins::LEFT_MOTOR_INPUT2, Pins::LEFT_MOTOR_PWM);
 MotorControl motorControl(rightMotor, leftMotor, Pins::MOTOR_STANDBY);
 Navigator navigator(motorControl, colorSensor);
+Button button(Pins::SECOND_PHASE_BUTTON);
 
 void setup()
 {
@@ -26,6 +30,7 @@ void setup()
         Log.errorln("Color Sensor initialization failed");
     }
     motorControl.begin();
+    button.begin();
 }
 
 void loop()
@@ -49,4 +54,16 @@ void loop()
 
     motorControl.stop();
     motorControl.disarm();
+
+    Log.info("Waiting to start Phase 2");
+    while (!button.isPressed())
+    {
+        delay(500);
+    }
+    Log.info("Beginning Phase 2");
+
+    delay(5000);
+    float humidity = temperatureSensor.readHumidity();
+    float temperature = temperatureSensor.readTemperature();
+    delay(5000);
 }

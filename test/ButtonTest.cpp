@@ -1,0 +1,28 @@
+﻿#include <Arduino.h>
+
+#include "ArduinoLog.h"
+#include "Button.h"
+#include "Pins.h"
+
+Button button(Pins::SECOND_PHASE_BUTTON);
+
+void setup()
+{
+    Serial.begin(9600);
+    Log.begin(LOG_LEVEL_VERBOSE, &Serial);
+
+    button.begin();
+}
+
+void loop()
+{
+    delay(500);
+    if (!button.isPressed())
+    {
+        Log.trace("Button wasn't pressed");
+    }
+    else
+    {
+        Log.trace("Button was pressed");
+    }
+}
