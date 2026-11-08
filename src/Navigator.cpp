@@ -16,40 +16,40 @@ void Navigator::travelLine(Color right, Color left, Color straight, Color destin
 
     while (!reachedDestination)
     {
-        Log.trace("---------start of iteration-----------");
+        Log.traceln("---------start of iteration-----------");
 
         currentColor = _readColor();
 
         if (currentColor == destination)
         {
-            Log.trace("Reached Destination");
+            Log.traceln("Reached Destination");
             reachedDestination = true;
         }
         else if (currentColor == right) // turn left
         {
-            Log.trace("Arcing left");
+            Log.traceln("Arcing left");
             _arc(false);
             previousColor = right;
         }
         else if (currentColor == left) // turn right
         {
-            Log.trace("Arcing right");
+            Log.traceln("Arcing right");
             _arc(true);
             previousColor = left;
         }
         else if (currentColor == straight)
         {
-            Log.trace("Going straight");
+            Log.traceln("Going straight");
             _straight();
             previousColor = straight;
         }
         else
         {
-            Log.trace("Previous Color: %s\nPivoting %s", toString(previousColor), previousColor == left ? "right" : "left");
+            Log.traceln("Previous Color: %s\nPivoting %s", toString(previousColor), previousColor == left ? "right" : "left");
             _pivot(previousColor == left);
         }
 
-        Log.trace("---------end of iteration-----------");
+        Log.traceln("---------end of iteration-----------");
     }
 }
 
@@ -62,34 +62,34 @@ void Navigator::travelLine(Color right, Color left, Color destination)
 
     while (!reachedDestination)
     {
-        Log.trace("---------start of iteration-----------");
+        Log.traceln("---------start of iteration-----------");
 
         currentColor = _readColor();
 
         if (currentColor == destination)
         {
-            Log.trace("Reached Destination");
+            Log.traceln("Reached Destination");
             reachedDestination = true;
         }
         else if (currentColor == right) // turn left
         {
-            Log.trace("Arcing left");
+            Log.traceln("Arcing left");
             _arc(false);
             previousColor = right;
         }
         else if (currentColor == left) // turn right
         {
-            Log.trace("Arcing right");
+            Log.traceln("Arcing right");
             _arc(true);
             previousColor = left;
         }
         else
         {
-            Log.trace("Previous Color: %s\nPivoting %s", toString(previousColor), previousColor == left ? "right" : "left");
+            Log.traceln("Previous Color: %s\nPivoting %s", toString(previousColor), previousColor == left ? "right" : "left");
             _pivot(previousColor == left);
         }
 
-        Log.trace("---------end of iteration-----------");
+        Log.traceln("---------end of iteration-----------");
     }
 }
 
@@ -106,21 +106,21 @@ void Navigator::travelLine(Color straight, Color destination)
 
     while (!reachedDestination)
     {
-        Log.trace("---------start of iteration-----------");
+        Log.traceln("---------start of iteration-----------");
         currentColor = _readColor();
 
         if (currentColor == destination)
         {
-            Log.trace("Reached Destination");
+            Log.traceln("Reached Destination");
             reachedDestination = true;
         }
         else if (currentColor == straight)
         {
-            Log.trace("Going Straight");
+            Log.traceln("Going Straight");
             if (isLost)
             {
                 turnRight = !turnRight;
-                Log.info("Was just lost, so flipping turn direction to %s", turnRight ? "right" : "left");
+                Log.infoln("Was just lost, so flipping turn direction to %s", turnRight ? "right" : "left");
             }
             isLost = false;
             sweep = DRIFT_STEPS;
@@ -131,7 +131,7 @@ void Navigator::travelLine(Color straight, Color destination)
         {
             if (stepsTaken < DRIFT_STEPS)
             {
-                Log.trace("Arcing to %s", turnRight ? "right" : "left");
+                Log.traceln("Arcing to %s", turnRight ? "right" : "left");
                 _arc(turnRight);
                 stepsTaken++;
             }
@@ -139,7 +139,7 @@ void Navigator::travelLine(Color straight, Color destination)
             {
                 isLost = true;
                 turnRight = !turnRight;
-                Log.info("Determined Rover is lost. Sweep Direction: %s", turnRight ? "right" : "left");
+                Log.traceln("Determined Rover is lost. Sweep Direction: %s", turnRight ? "right" : "left");
                 stepsTaken = 0;
             }
         }
@@ -147,7 +147,7 @@ void Navigator::travelLine(Color straight, Color destination)
         {
             if (stepsTaken < sweep)
             {
-                Log.trace("Sweeping to the %s", turnRight ? "right" : "left");
+                Log.traceln("Sweeping to the %s", turnRight ? "right" : "left");
                 _pivot(turnRight);
                 stepsTaken++;
             }
@@ -156,12 +156,12 @@ void Navigator::travelLine(Color straight, Color destination)
                 turnRight = !turnRight;
                 sweep++;
                 stepsTaken = 0;
-                Log.trace("Sweeping in other direction. Direction: %s, Sweep Steps: %i", turnRight ? "right" : "left",
+                Log.traceln("Sweeping in other direction. Direction: %s, Sweep Steps: %i", turnRight ? "right" : "left",
                           sweep);
             }
         }
 
-        Log.trace("---------end of iteration-----------");
+        Log.traceln("---------end of iteration-----------");
     }
 }
 
@@ -172,23 +172,23 @@ void Navigator::turnUntil(Color destination, bool turnRight)
 
     while (!reachedDestination) // turn left incrementally until find desired line
     {
-        Log.trace("---------start of iteration-----------");
+        Log.traceln("---------start of iteration-----------");
 
         currentColor = _readColor();
 
         if (currentColor == destination)
         {
-            Log.trace("Reached Destination");
+            Log.traceln("Reached Destination");
             reachedDestination = true;
             break;
         }
         else // need to turn more
         {
-            Log.trace("Pivoting %s", turnRight ? "right" : "left");
+            Log.traceln("Pivoting %s", turnRight ? "right" : "left");
 
             _pivot(turnRight);
         }
-        Log.trace("---------end of iteration-----------");
+        Log.traceln("---------end of iteration-----------");
     }
 }
 

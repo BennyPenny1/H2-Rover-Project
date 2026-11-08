@@ -37,12 +37,13 @@ class ColorSensor
 {
 public:
     ColorSensor();
-    void begin();
+    bool begin();
 
     Color readColor();
 
 private:
     Adafruit_TCS34725 _colorSensor;
+    bool _initialized = false;
 
     static Color RGBtoColor(float r, float g, float b);
 };

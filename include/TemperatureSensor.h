@@ -3,10 +3,10 @@
 
 #include <DHT.h>
 
-class TempSensor
+class TemperatureSensor
 {
 public:
-    TempSensor(uint8_t pin);
+    TemperatureSensor(uint8_t pin);
     void begin();
 
     float readTemperature();

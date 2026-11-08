@@ -4,11 +4,11 @@
 #include "Motor.h"
 #include "MotorControl.h"
 #include "Pins.h"
-#include "TempSensor.h"
+#include "TemperatureSensor.h"
 #include "ArduinoLog.h"
 #include "Navigator.h"
 
-TempSensor tempSensor(Pins::TEMP_SENSOR);
+TemperatureSensor temperatureSensor(Pins::TEMPERATURE_SENSOR);
 ColorSensor colorSensor;
 Motor rightMotor(Pins::RIGHT_MOTOR_INPUT1, Pins::RIGHT_MOTOR_INPUT2, Pins::RIGHT_MOTOR_PWM);
 Motor leftMotor(Pins::LEFT_MOTOR_INPUT1, Pins::LEFT_MOTOR_INPUT2, Pins::LEFT_MOTOR_PWM);
@@ -20,8 +20,11 @@ void setup()
     Serial.begin(9600);
     Log.begin(LOG_LEVEL_INFO, &Serial);
 
-    tempSensor.begin();
-    colorSensor.begin();
+    temperatureSensor.begin();
+    if (!colorSensor.begin())
+    {
+        Log.errorln("Color Sensor initialization failed");
+    }
     motorControl.begin();
 }
 
@@ -29,31 +32,21 @@ void loop()
 {
     motorControl.arm();
 
-    delay(5000);
-    float humidity = tempSensor.readHumidity();
-    float temperature = tempSensor.readTemperature();
-    delay(5000);
-
-    Log.info("Travelling first segment");
+    Log.infoln("Travelling first segment");
     navigator.travelLine(Color::Green, Color::Yellow, Color::Purple, Color::Blue);
 
-    Log.info("Turning");
+    Log.infoln("Turning");
     navigator.turnUntil(Color::Black);
 
-    Log.info("Travelling second segment");
+    Log.infoln("Travelling second segment");
     navigator.travelLine(Color::Black, Color::Blue);
 
-    Log.info("Travelling terrain segment");
+    Log.infoln("Travelling terrain segment");
     navigator.setDriveMode(DriveMode::Terrain);
     navigator.travelLine(Color::Green, Color::Yellow, Color::Purple, Color::Blue);
 
-    Log.info("Finished Course");
+    Log.infoln("Finished Course");
 
     motorControl.stop();
     motorControl.disarm();
-
-    while (true)
-    {
-        delay(5000);
-    }
 }

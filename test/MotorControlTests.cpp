@@ -31,7 +31,7 @@ void loop()
 {
     motorControl.arm();
 
-    Log.info("Going forward");
+    Log.infoln("Going forward");
     for (int i = 0; i < ITERATIONS; i++)
     {
         motorControl.forward(straightPwm,straightPwm);
@@ -41,7 +41,7 @@ void loop()
     }
     delay(500);
 
-    Log.info("Going backward");
+    Log.infoln("Going backward");
     for (int i = 0; i < ITERATIONS; i++)
     {
         motorControl.backward(straightPwm, straightPwm);
@@ -51,7 +51,7 @@ void loop()
     }
     delay(500);
 
-    Log.info("Pivoting right");
+    Log.infoln("Pivoting right");
     for (int i = 0; i < ITERATIONS; i++)
     {
         motorControl.right(turnPwm);
@@ -61,7 +61,7 @@ void loop()
     }
     delay(500);
 
-    Log.info("Pivoting left");
+    Log.infoln("Pivoting left");
     for (int i = 0; i < ITERATIONS; i++)
     {
         motorControl.left(turnPwm);
@@ -71,7 +71,7 @@ void loop()
     }
     delay(500);
 
-    Log.info("Arcing right");
+    Log.infoln("Arcing right");
     for (int i = 0; i < ITERATIONS; i++)
     {
         motorControl.forward(straightPwm, turnPwm);
@@ -81,7 +81,7 @@ void loop()
     }
     delay(500);
 
-    Log.info("Arcing left");
+    Log.infoln("Arcing left");
     for (int i = 0; i < ITERATIONS; i++)
     {
         motorControl.forward(turnPwm, straightPwm);
@@ -92,6 +92,6 @@ void loop()
     delay(500);
 
     motorControl.disarm();
-    Log.info("Finished");
+    Log.infoln("Finished");
     delay(500);
 }

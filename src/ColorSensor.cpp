@@ -9,21 +9,34 @@ ColorSensor::ColorSensor()
 {
 }
 
-void ColorSensor::begin()
+bool ColorSensor::begin()
 {
-    _colorSensor.begin();
+    _initialized = _colorSensor.begin();
+    return _initialized;
 }
 
 Color ColorSensor::readColor()
 {
+    if (!_initialized)
+    {
+        Log.warningln("Attempted to read color sensor but it has not been successfully initialized");
+        Log.warningln("Attempting to initialize...");
+        _initialized = _colorSensor.begin();
+
+        if (!_initialized)
+        {
+            Log.errorln("Color sensor initialization failed");
+            return Color::Unknown;
+        }
+    }
     _colorSensor.setInterrupt(false);
     delay(60);
     float r, g, b;
     _colorSensor.getRGB(&r, &g, &b);
-    Log.verbose("r: %d, g: %d, b: %d", r, g, b);
+    Log.verbose("r: %F, g: %F, b: %F | ", r, g, b);
     _colorSensor.setInterrupt(true);
     Color color = RGBtoColor(r, g, b);
-    Log.trace("Color: %s",  toString(color));
+    Log.traceln("Color: %s",  toString(color));
     return color;
 }
 

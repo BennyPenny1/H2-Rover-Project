@@ -1,9 +1,11 @@
 ﻿#ifndef H2_ROVER_PROJECT_PINS_H
 #define H2_ROVER_PROJECT_PINS_H
 
+#include <cstdint>
+
 namespace Pins
 {
-    constexpr uint8_t TEMP_SENSOR = 0;
+    constexpr uint8_t TEMPERATURE_SENSOR = 0;
 
     constexpr uint8_t RIGHT_MOTOR_INPUT1 = 4;
     constexpr uint8_t RIGHT_MOTOR_INPUT2 = 5;

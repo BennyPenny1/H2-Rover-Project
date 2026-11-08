@@ -11,7 +11,10 @@ void setup()
     Serial.begin(9600);
     Log.begin(LOG_LEVEL_VERBOSE, &Serial);
 
-    colorSensor.begin();
+    if (!colorSensor.begin())
+    {
+        Log.errorln("Color Sensor initialization failed");
+    }
 }
 
 void loop()
