@@ -18,4 +18,5 @@ void loop() {
     humidity = temperatureSensor.readHumidity();
     temperature = temperatureSensor.readTemperature();
     delay(3000);
+    Log.traceln("-----------------------");
 }

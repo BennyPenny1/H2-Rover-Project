@@ -19,10 +19,10 @@ void loop()
     delay(500);
     if (!button.isPressed())
     {
-        Log.trace("Button wasn't pressed");
+        Log.traceln("Button wasn't pressed");
     }
     else
     {
-        Log.trace("Button was pressed");
+        Log.traceln("Button was pressed");
     }
 }
