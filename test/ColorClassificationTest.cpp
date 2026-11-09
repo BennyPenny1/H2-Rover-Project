@@ -4,7 +4,8 @@
 #include "ColorSensor.h"
 
 ColorSensor colorSensor;
-Color color = Color::Unknown;
+
+constexpr int READING_INTERVAL_MS = 300;
 
 void setup()
 {
@@ -19,6 +20,6 @@ void setup()
 
 void loop()
 {
-    color = colorSensor.readColor();
-    delay(5000);
+    colorSensor.readColor();
+    delay(READING_INTERVAL_MS);
 }

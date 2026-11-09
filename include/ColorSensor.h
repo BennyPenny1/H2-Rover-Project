@@ -1,37 +1,9 @@
 ﻿#ifndef H2_ROVER_PROJECT_COLORSENSOR_H
 #define H2_ROVER_PROJECT_COLORSENSOR_H
 
-#include <cstdint>
 #include <Adafruit_TCS34725.h>
+#include "Color.h"
 
-enum class Color
-{
-    Black,
-    White,
-    Purple,
-    Red,
-    Green,
-    Blue,
-    Yellow,
-    Pink,
-    Unknown,
-};
-
-inline const char* toString(Color color)
-{
-    switch (color)
-    {
-    case Color::Black: return "BLACK";
-    case Color::White: return "WHITE";
-    case Color::Purple: return "PURPLE";
-    case Color::Red: return "RED";
-    case Color::Green: return "GREEN";
-    case Color::Blue: return "BLUE";
-    case Color::Yellow: return "YELLOW";
-    case Color::Pink: return "PINK";
-    default: return "UNKNOWN";
-    }
-}
 
 class ColorSensor
 {
@@ -40,12 +12,13 @@ public:
     bool begin();
 
     Color readColor();
+    RGB readRGB();
 
 private:
+    bool _ensureInitialized();
+
     Adafruit_TCS34725 _colorSensor;
     bool _initialized = false;
-
-    static Color RGBtoColor(float r, float g, float b);
 };
 
 
