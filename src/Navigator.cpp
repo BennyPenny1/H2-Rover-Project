@@ -156,7 +156,7 @@ void Navigator::travelLine(Color straight, Color destination)
                 turnRight = !turnRight;
                 sweep++;
                 stepsTaken = 0;
-                Log.traceln("Sweeping in other direction. Direction: %s, Sweep Steps: %i", turnRight ? "right" : "left",
+                Log.traceln("Sweeping in other direction. Direction: %s, Sweep Steps: %d", turnRight ? "right" : "left",
                           sweep);
             }
         }
