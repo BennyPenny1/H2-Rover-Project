@@ -2,14 +2,15 @@
 #define H2_ROVER_PROJECT_PINS_H
 
 #include <cstdint>
+#include <api/Common.h>
 
 namespace Pins
 {
     constexpr pin_size_t TEMPERATURE_SENSOR = 2;
 
-    constexpr pin_size_t RIGHT_MOTOR_INPUT1 = 8;
-    constexpr pin_size_t RIGHT_MOTOR_INPUT2 = 9;
-    constexpr pin_size_t RIGHT_MOTOR_PWM = 10;
+    constexpr pin_size_t RIGHT_MOTOR_INPUT1 = 7;
+    constexpr pin_size_t RIGHT_MOTOR_INPUT2 = 8;
+    constexpr pin_size_t RIGHT_MOTOR_PWM = 9;
 
     constexpr pin_size_t LEFT_MOTOR_INPUT1 = 5;
     constexpr pin_size_t LEFT_MOTOR_INPUT2 = 4;
