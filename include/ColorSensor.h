@@ -12,7 +12,7 @@ public:
     bool begin();
 
     Color readColor();
-    RGB readRGB();
+    RawRgbc readRawData();
 
 private:
     bool _ensureInitialized();

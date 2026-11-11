@@ -12,7 +12,7 @@ constexpr int READING_INTERVAL_MS = 300;
 void setup()
 {
     Serial.begin(9600);
-    Log.begin(LOG_LEVEL_INFO, &Serial);
+    Log.begin(LOG_LEVEL_VERBOSE, &Serial);
 
     if (!colorSensor.begin())
     {
@@ -22,7 +22,7 @@ void setup()
 
 void loop()
 {
-    RGB average = {0, 0, 0};
+    RawRgbc average = {0, 0, 0};
 
     Log.noticeln("Place color under sensor.");
     Log.noticeln("Starting in:");
@@ -35,11 +35,12 @@ void loop()
 
     for (int i = 0; i < NUM_READINGS; i++)
     {
-        RGB reading = colorSensor.readRGB();
+        RawRgbc reading = colorSensor.readRawData();
 
         average.r += reading.r;
         average.g += reading.g;
         average.b += reading.b;
+        average.c += reading.c;
 
         delay(READING_INTERVAL_MS);
     }
@@ -47,10 +48,9 @@ void loop()
     average.r /= NUM_READINGS;
     average.g /= NUM_READINGS;
     average.b /= NUM_READINGS;
+    average.c /= NUM_READINGS;
 
     Log.infoln("Averages out of %d readings:", NUM_READINGS);
 
-    Log.infoln("R: %F", average.r);
-    Log.infoln("G: %F", average.g);
-    Log.infoln("B: %F", average.b);
+    Log.infoln("r: %u, g: %u, b: %u, c: %u", average.r, average.g, average.b, average.c);
 }

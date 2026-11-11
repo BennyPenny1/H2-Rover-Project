@@ -17,32 +17,32 @@ bool ColorSensor::begin()
 
 Color ColorSensor::readColor()
 {
-    RGB rgb = readRGB();
+    RawRgbc rgbc = readRawData();
 
-    if (rgb.r == -1 && rgb.g == -1 && rgb.b == -1)
+    if (rgbc.r == 0 && rgbc.g == 0 && rgbc.b == 0 && rgbc.c == 0)
     {
         return Color::Unknown;
     }
 
-    Color color = RGBtoColor(rgb);
-    Log.verboseln("Color: %s",  toString(color));
+    Color color = NormalizedRgbcToColor(normalizeRawRgbc(rgbc));
+    Log.verboseln("Color: %s", toString(color));
     return color;
 }
 
-RGB ColorSensor::readRGB()
+RawRgbc ColorSensor::readRawData()
 {
     if (!_ensureInitialized())
     {
-        return RGB{-1, -1, -1 };
+        return RawRgbc{0, 0, 0, 0};
     }
 
     _colorSensor.setInterrupt(false);
     delay(60);
-    float r, g, b;
-    _colorSensor.getRGB(&r, &g, &b);
-    Log.verboseln("r: %F, g: %F, b: %F | ", r, g, b);
+    uint16_t r, g, b, c;
+    _colorSensor.getRawData(&r, &g, &b, &c);
+    Log.verboseln("r: %u, g: %u, b: %u, c: %u", r, g, b, c);
     _colorSensor.setInterrupt(true);
-    return RGB{r, g, b};
+    return RawRgbc{r, g, b, c};
 }
 
 

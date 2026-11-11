@@ -14,49 +14,78 @@ enum class Color
     Unknown,
 };
 
-struct RGB
+struct RawRgbc
 {
-    float r;
-    float g;
-    float b;
+    uint16_t r, g, b, c;
+};
+
+struct NormalizedRgbc
+{
+    float r, g, b;
+    uint16_t c;
 };
 
 struct ColorMapping
 {
     Color color;
-    RGB rgb;
+    float r, g, b;
 };
 
 static constexpr ColorMapping COLOR_MAPPINGS[] =
 {
-    { Color::Black,  78,  103,  83},
-    { Color::White,   62,  101,  84},
-    { Color::Purple, 58,  78,  119},
-    { Color::Red,    125,  74,  67},
-    { Color::Green,  55, 129,  66},
-    { Color::Blue,    40,  87, 128},
-    { Color::Yellow, 90,  112,  42},
-    { Color::Pink,   101,  67,  88},
+    {Color::Black, 75, 98, 79},
+    {Color::White, 63, 101, 84},
+    {Color::Purple, 59, 79, 121},
+    {Color::Red, 151, 59, 55},
+    {Color::Green, 61, 135, 52},
+    {Color::Blue, 31, 84, 139},
+    {Color::Yellow, 91, 115, 39},
+    {Color::Pink, 109, 71, 77},
 };
-static constexpr uint8_t MAX_DISTANCE = 20; // max distance from reference before declaring color as unknown
+static constexpr float MAX_DISTANCE = 20; // max distance from reference before declaring color as unknown
+static constexpr uint16_t BLACK_WHITE_C_THRESHOLD = 450; // if c is more than this, we consider it white, else black
 
 
-inline static Color RGBtoColor(RGB rgb)
+inline static NormalizedRgbc normalizeRawRgbc(const RawRgbc& rawRgbc)
+{
+    // Avoid divide by zero errors ... if clear = 0 return black
+    if (rawRgbc.c == 0)
+    {
+        return NormalizedRgbc{0, 0, 0, 0};
+    }
+
+    auto clear = static_cast<float>(rawRgbc.c);
+
+    return NormalizedRgbc{
+        (float)rawRgbc.r / clear * 255,
+        (float)rawRgbc.g / clear * 255,
+        (float)rawRgbc.b / clear * 255,
+        rawRgbc.c
+    };
+}
+
+inline static Color NormalizedRgbcToColor(const NormalizedRgbc& normalizedRgbc)
 {
     Color bestColorMatch = Color::Unknown;
     float bestDistance = MAX_DISTANCE;
 
-    for (ColorMapping colorMapping : COLOR_MAPPINGS)
+    for (const ColorMapping& colorMapping : COLOR_MAPPINGS)
     {
-        float distance = fabsf(rgb.r - colorMapping.rgb.r)
-        + fabsf(rgb.g - colorMapping.rgb.g)
-        + fabsf(rgb.b - colorMapping.rgb.b);
+        float distance = fabsf(normalizedRgbc.r - colorMapping.r)
+            + fabsf(normalizedRgbc.g - colorMapping.g)
+            + fabsf(normalizedRgbc.b - colorMapping.b);
+
 
         if (distance < bestDistance)
         {
             bestDistance = distance;
             bestColorMatch = colorMapping.color;
         }
+    }
+
+    if (bestColorMatch == Color::Black || bestColorMatch == Color::White)
+    {
+        return normalizedRgbc.c > BLACK_WHITE_C_THRESHOLD ? Color::White : Color::Black;
     }
 
     return bestColorMatch;
