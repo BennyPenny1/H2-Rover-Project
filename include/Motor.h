@@ -6,7 +6,7 @@
 class Motor
 {
 public:
-    Motor(uint8_t in1, uint8_t in2, uint8_t pwm);
+    Motor(pin_size_t in1, pin_size_t in2, pin_size_t pwm);
     void begin();
 
     void forward(uint8_t speed);
@@ -15,7 +15,7 @@ public:
 
 private:
     void drive(uint8_t input1_state, uint8_t input2_state, uint8_t speed);
-    uint8_t _input1Pin, _input2Pin, _pwmPin;
+    pin_size_t _input1Pin, _input2Pin, _pwmPin;
 };
 
 #endif //H2_ROVER_PROJECT_MOTOR_H

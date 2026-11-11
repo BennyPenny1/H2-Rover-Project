@@ -3,6 +3,8 @@
 #include "MotorControl.h"
 #include "Pins.h"
 
+// Copied from Blackboard. Isolated test from custom classes
+
 void leftMotorForward()
 {
     digitalWrite(Pins::LEFT_MOTOR_INPUT1, HIGH);
@@ -79,7 +81,6 @@ void pivotRight()
 }
 
 
-// ---------------- SETUP ----------------
 void setup()
 {
     Serial.begin(9600);
@@ -100,7 +101,6 @@ void setup()
 }
 
 
-// ---------------- LOOP ----------------
 void loop()
 {
     Serial.println("FORWARD...");

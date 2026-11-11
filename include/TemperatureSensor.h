@@ -6,7 +6,7 @@
 class TemperatureSensor
 {
 public:
-    TemperatureSensor(uint8_t pin);
+    TemperatureSensor(pin_size_t pin);
     void begin();
 
     float readTemperature();

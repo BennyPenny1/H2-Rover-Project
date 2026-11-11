@@ -36,7 +36,7 @@ void loop()
     navigator.travelLine(Color::Green, Color::Yellow, Color::Purple, Color::Blue);
 
     Log.infoln("Turning");
-    navigator.turnUntil(Color::Black);
+    navigator.turnUntil(Color::Black, false);
 
     Log.infoln("Travelling second segment");
     navigator.travelLine(Color::Black, Color::Blue);

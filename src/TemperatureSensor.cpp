@@ -2,7 +2,7 @@
 
 #include "ArduinoLog.h"
 
-TemperatureSensor::TemperatureSensor(uint8_t pin)
+TemperatureSensor::TemperatureSensor(pin_size_t pin)
     : _tempSensor(pin, DHT11)
 {
 }

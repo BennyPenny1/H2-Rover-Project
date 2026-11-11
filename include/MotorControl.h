@@ -29,7 +29,7 @@ static_assert(MotorPwm::TURN_PWM * MotorPwm::TURN_OBSTACLE_MULTIPLIER <= 255,
 class MotorControl
 {
 public:
-    MotorControl(Motor& right, Motor& left, uint8_t standby);
+    MotorControl(Motor& right, Motor& left, pin_size_t standby);
     void begin();
 
     void forward(uint8_t rightPwm, uint8_t leftPwm);
@@ -44,7 +44,7 @@ public:
 
 private:
     Motor &_rightMotor, _leftMotor;
-    uint8_t _standbyPin;
+    pin_size_t _standbyPin;
     bool _isArmed = false;
 };
 

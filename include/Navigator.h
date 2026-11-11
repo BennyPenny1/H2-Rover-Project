@@ -22,11 +22,11 @@ public:
     void travelLine(Color right, Color left, Color destination);
     void travelLine(Color right, Color left, Color straight, Color destination);
 
-    void turnUntil(Color destination, bool turnRight = false);
+    void turnUntil(Color destination, bool turnRight);
 
 private:
-    void _arc(bool turnRight = false);
-    void _pivot(bool turnRight = false);
+    void _arc(bool turnRight);
+    void _pivot(bool turnRight);
     void _straight();
     Color _readColor();
 
