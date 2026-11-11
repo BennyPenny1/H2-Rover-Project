@@ -2,13 +2,13 @@
 
 | Driver pin | Motor | Arduino pin |
 |---|---|---|
-| AIN1 | Left | 7 |
-| AIN2 | Left | 8 |
-| PWMA | Left | 9 |
-| BIN1 | Right | 2 |
-| BIN2 | Right | 4 |
-| PWMB | Right | 3 |
-| STBY | Both | 6 |
+| AIN1 | Right | 8 |
+| AIN2 | Right | 9 |
+| PWMA | Right | 10 |
+| BIN1 | Left | 5 |
+| BIN2 | Left | 4 |
+| PWMB | Left | 3 |
+| STBY | Both | 7 |
 
 ---
 
@@ -16,9 +16,8 @@
 
 | Sensor | Arduino pin |
 |---|---|
-| Temperature |  *TBD*|
-| Turbidity |  *TBD* |
-
+| Temperature | 2 |
+| Turbidity | *TBD* |
 
 ---
 
