@@ -1,7 +1,7 @@
 ﻿#include <Arduino.h>
 
 #include "ArduinoLog.h"
-#include "Button.h"
+#include "../../include/sensors/Button.h"
 #include "Pins.h"
 
 Button button(Pins::SECOND_PHASE_BUTTON);

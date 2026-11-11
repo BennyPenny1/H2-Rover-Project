@@ -1,4 +1,4 @@
-﻿#include "../include/Motor.h"
+﻿#include "../../include/motors/Motor.h"
 
 Motor::Motor(pin_size_t input1Pin, pin_size_t input2Pin, pin_size_t pwmPin)
     : _input1Pin(input1Pin), _input2Pin(input2Pin), _pwmPin(pwmPin)

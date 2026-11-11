@@ -1,8 +1,8 @@
 ﻿#include <Arduino.h>
 
 #include "ArduinoLog.h"
-#include "Motor.h"
-#include "MotorControl.h"
+#include "../../include/motors/Motor.h"
+#include "../../include/motors/MotorControl.h"
 #include "Pins.h"
 
 Motor rightMotor(Pins::RIGHT_MOTOR_INPUT1, Pins::RIGHT_MOTOR_INPUT2, Pins::RIGHT_MOTOR_PWM);

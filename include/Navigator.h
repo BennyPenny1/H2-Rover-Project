@@ -1,8 +1,8 @@
 ﻿#ifndef H2_ROVER_PROJECT_LINEFOLLOWER_H
 #define H2_ROVER_PROJECT_LINEFOLLOWER_H
 
-#include "ColorSensor.h"
-#include "MotorControl.h"
+#include "sensors/ColorSensor.h"
+#include "motors/MotorControl.h"
 
 enum class DriveMode
 {

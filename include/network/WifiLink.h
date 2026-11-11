@@ -3,18 +3,21 @@
 
 #include "WiFiS3.h"
 
-class WifiConnection
+class WifiLink
 {
 public:
-    WifiConnection(const char* ssid, const char* password);
-
+    WifiLink(const char* ssid, const char* password);
     bool begin();
-    bool isConnected();
+
     bool tryConnect();
+    void disconnect();
+    bool isConnected();
+
 
 private:
-    const char* _ssid, _password;
-    unsigned long _lastConnectionAttempt;
+    const char* _ssid;
+    const char* _password;
+    WiFiClient _wifiClient;
 };
 
 

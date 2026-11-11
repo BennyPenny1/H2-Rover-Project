@@ -1,4 +1,4 @@
-﻿#include "../include/MotorControl.h"
+﻿#include "../../include/motors/MotorControl.h"
 
 MotorControl::MotorControl(Motor& right, Motor& left, uint8_t standbyPin)
     : _rightMotor(right), _leftMotor(left), _standbyPin(standbyPin)

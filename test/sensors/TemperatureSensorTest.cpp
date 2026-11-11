@@ -2,7 +2,7 @@
 
 #include "ArduinoLog.h"
 #include "Pins.h"
-#include "TemperatureSensor.h"
+#include "../../include/sensors/TemperatureSensor.h"
 
 TemperatureSensor temperatureSensor(Pins::TEMPERATURE_SENSOR);
 float humidity, temperature;

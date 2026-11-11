@@ -1,7 +1,7 @@
 ﻿#include <Arduino.h>
 
 #include "ArduinoLog.h"
-#include "ColorSensor.h"
+#include "../../include/sensors/ColorSensor.h"
 
 ColorSensor colorSensor;
 

@@ -1,4 +1,4 @@
-﻿#include "../include/TurbiditySensor.h"
+﻿#include "../../include/sensors/TurbiditySensor.h"
 #include "ArduinoLog.h"
 
 TurbiditySensor::TurbiditySensor(uint8_t pin)
@@ -14,6 +14,8 @@ float TurbiditySensor::readTurbidity()
     float voltage = reading * (5.0 / 1023.0);
     // NTU calculation
     float ntu = -1120.4 * sq(voltage) + 5742.3 * voltage - 4353.8;
-    Log.traceln("Reading: %i\nVoltage: %f\nTurbidity: %f", ntu);
+    Log.verboseln("Reading: %d", reading);
+    Log.verboseln("Voltage: %F", voltage);
+    Log.verboseln("Ntu: %F", ntu);
     return ntu;
 }
