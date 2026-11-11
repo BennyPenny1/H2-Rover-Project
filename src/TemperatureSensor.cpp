@@ -15,13 +15,13 @@ void TemperatureSensor::begin()
 float TemperatureSensor::readHumidity()
 {
     float humidity = _tempSensor.readHumidity();
-    Log.traceln("Humidity: %f", humidity);
+    Log.traceln("Humidity: %F", humidity);
     return humidity;
 }
 
 float TemperatureSensor::readTemperature()
 {
     float temperature = _tempSensor.readTemperature();
-    Log.traceln("Temperature: %f", temperature);
+    Log.traceln("Temperature: %F", temperature);
     return temperature;
 }
