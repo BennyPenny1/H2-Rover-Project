@@ -1,14 +1,16 @@
 ﻿#include <Arduino.h>
 
-#include "ColorSensor.h"
-#include "Motor.h"
-#include "MotorControl.h"
+#include "sensors/ColorSensor.h"
+#include "motors/Motor.h"
+#include "motors/MotorControl.h"
 #include "Pins.h"
-#include "TemperatureSensor.h"
+#include "sensors/TemperatureSensor.h"
 #include "ArduinoLog.h"
-#include "Button.h"
+#include "sensors/Button.h"
 #include "Navigator.h"
-#include "TurbiditySensor.h"
+#include "network/NetworkManager.h"
+#include "sensors/TurbiditySensor.h"
+#include "network/Network.h"
 
 TemperatureSensor temperatureSensor(Pins::TEMPERATURE_SENSOR);
 TurbiditySensor turbiditySensor(Pins::TURBIDITY_SENSOR);
@@ -16,8 +18,14 @@ ColorSensor colorSensor;
 Motor rightMotor(Pins::RIGHT_MOTOR_INPUT1, Pins::RIGHT_MOTOR_INPUT2, Pins::RIGHT_MOTOR_PWM);
 Motor leftMotor(Pins::LEFT_MOTOR_INPUT1, Pins::LEFT_MOTOR_INPUT2, Pins::LEFT_MOTOR_PWM);
 MotorControl motorControl(rightMotor, leftMotor, Pins::MOTOR_STANDBY);
-Navigator navigator(motorControl, colorSensor);
 Button button(Pins::SECOND_PHASE_BUTTON);
+Navigator navigator(motorControl, colorSensor);
+NetworkManager networkManager(NetworkConfig{
+    Network::SERVER_IP,
+    Network::SERVER_PORT,
+    Network::SSID,
+    Network::PASSWORD,
+});
 
 void setup()
 {
@@ -31,6 +39,8 @@ void setup()
     }
     motorControl.begin();
     button.begin();
+
+    networkManager.connect();
 }
 
 void loop()
@@ -55,15 +65,23 @@ void loop()
     motorControl.stop();
     motorControl.disarm();
 
-    Log.info("Waiting to start Phase 2");
+    Log.infoln("Waiting to start Phase 2");
+
     while (!button.isPressed())
     {
         delay(500);
     }
-    Log.info("Beginning Phase 2");
+    Log.infoln("Beginning Phase 2");
 
-    delay(5000);
-    float humidity = temperatureSensor.readHumidity();
-    float temperature = temperatureSensor.readTemperature();
-    delay(5000);
+    while (true)
+    {
+        float temperature = temperatureSensor.readTemperature();
+        float humidity = temperatureSensor.readHumidity();
+        float turbidity = turbiditySensor.readTurbidity();
+
+        networkManager.ensureConnected(Network::TEAM_ID_MSG);
+        networkManager.sendData(Network::serializeMeasurements(temperature, humidity, turbidity));
+
+        delay(Network::SEND_MEASUREMENTS_INTERVAL_MS);
+    }
 }
