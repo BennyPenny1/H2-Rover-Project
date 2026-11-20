@@ -14,7 +14,6 @@ namespace Network
     const String TEAM_ID_MSG = String(R"({"team_id": "tues_8_team_1"})");
 
     constexpr uint32_t CONNECTION_RETRY_MS = 5000;
-    constexpr uint32_t SEND_MEASUREMENTS_INTERVAL_MS = 2000;
 
     inline String serializeMeasurements(float temperature, float humidity, float turbidity)
     {
