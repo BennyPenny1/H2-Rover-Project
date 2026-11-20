@@ -15,11 +15,11 @@ namespace MotorPwm
 
 namespace MotorTiming
 {
-    constexpr uint16_t STRAIGHT_STEP_MS = 80; // going straight forward
-    constexpr uint16_t NUDGE_STEP_MS = 90; // forward nudge while making a turning adjustment
-    constexpr uint16_t PIVOT_STEP_MS = 100; // turning in place
+    constexpr uint16_t STRAIGHT_STEP_MS = 100; // going straight forward
+    constexpr uint16_t NUDGE_STEP_MS = 115; // forward nudge while making a turning adjustment
+    constexpr uint16_t PIVOT_STEP_MS = 125; // turning in place
     constexpr uint16_t SETTLE_MS = 85; // time it takes for rover to stop rolling
-    constexpr uint16_t CREEP_STEP_MS = 60;
+    constexpr uint16_t CREEP_STEP_MS = 65;
 }
 
 static_assert(MotorPwm::STRAIGHT_PWM * MotorPwm::STRAIGHT_OBSTACLE_MULTIPLIER <= 255,
