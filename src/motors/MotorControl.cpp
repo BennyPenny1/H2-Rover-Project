@@ -19,16 +19,16 @@ void MotorControl::forward(uint8_t rightPwm, uint8_t leftPwm)
     _leftMotor.forward(leftPwm);
 }
 
-void MotorControl::right(uint8_t pwm)
+void MotorControl::right(uint8_t forwardPwm, uint8_t backwardPwm)
 {
-    _rightMotor.backward(pwm);
-    _leftMotor.forward(pwm);
+    _rightMotor.backward(backwardPwm);
+    _leftMotor.forward(forwardPwm);
 }
 
-void MotorControl::left(uint8_t pwm)
+void MotorControl::left(uint8_t forwardPwm, uint8_t backwardPwm)
 {
-    _leftMotor.backward(pwm);
-    _rightMotor.forward(pwm);
+    _leftMotor.backward(backwardPwm);
+    _rightMotor.forward(forwardPwm);
 }
 
 void MotorControl::stop()

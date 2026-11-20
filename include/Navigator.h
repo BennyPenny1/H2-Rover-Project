@@ -25,10 +25,31 @@ public:
     void turnUntil(Color destination, bool turnRight);
 
 private:
-    void _arc(bool turnRight);
+    struct RecoveryState
+    {
+        bool isLost = false;
+        bool sweepRight = false;
+        uint8_t sweepLimit = defaultSweepLimit;
+        uint8_t sweepStepsTaken = 0;
+    };
+
+    enum class TurnDirection
+    {
+        Straight,
+        Right,
+        Left
+    };
+
+    void _makeRecoveryAdjustment(RecoveryState& navigationContext);
+    void _onLine(RecoveryState& recoveryState, TurnDirection turnDirection);
+
     void _pivot(bool turnRight);
-    void _straight();
+    void _nudge(bool turnRight);
+    void _straight(bool creep = false);
     Color _readColor();
+
+    static constexpr uint8_t defaultSweepLimit = 4; // number of arc adjustments before declaring lost
+    static constexpr float NUDGE_MULTIPLIER = .75;
 
     MotorControl& _motorControl;
     ColorSensor& _colorSensor;

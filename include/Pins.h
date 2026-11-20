@@ -19,7 +19,7 @@ namespace Pins
 
     constexpr pin_size_t MOTOR_STANDBY = 6;
 
-    constexpr pin_size_t SECOND_PHASE_BUTTON = 11;
+    constexpr pin_size_t SECOND_PHASE_BUTTON = 12;
 }
 
 #endif //H2_ROVER_PROJECT_PINS_H

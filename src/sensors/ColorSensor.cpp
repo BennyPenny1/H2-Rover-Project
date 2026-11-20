@@ -36,15 +36,11 @@ RawRgbc ColorSensor::readRawData()
         return RawRgbc{0, 0, 0, 0};
     }
 
-    _colorSensor.setInterrupt(false);
-    delay(60);
     uint16_t r, g, b, c;
     _colorSensor.getRawData(&r, &g, &b, &c);
-    Log.verboseln("r: %u, g: %u, b: %u, c: %u", r, g, b, c);
-    _colorSensor.setInterrupt(true);
+    Log.verboseln("Raw Values: r: %u, g: %u, b: %u, c: %u", r, g, b, c);
     return RawRgbc{r, g, b, c};
 }
-
 
 
 bool ColorSensor::_ensureInitialized()

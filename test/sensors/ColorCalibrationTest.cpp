@@ -1,7 +1,7 @@
 ﻿#include <Arduino.h>
 
 #include "ArduinoLog.h"
-#include "ColorSensor.h"
+#include "sensors/ColorSensor.h"
 
 ColorSensor colorSensor;
 Color color = Color::Unknown;
@@ -50,7 +50,10 @@ void loop()
     average.b /= NUM_READINGS;
     average.c /= NUM_READINGS;
 
-    Log.infoln("Averages out of %d readings:", NUM_READINGS);
-
+    Log.infoln("Raw Averages out of %d readings:", NUM_READINGS);
     Log.infoln("r: %u, g: %u, b: %u, c: %u", average.r, average.g, average.b, average.c);
+    NormalizedRgbc normalized = normalizeRawRgbc(average);
+    Log.infoln("Normalized Averages out of %d readings:", NUM_READINGS);
+    Log.infoln("r: %F, g: %F, b: %F", normalized.r, normalized.g, normalized.b);
+
 }

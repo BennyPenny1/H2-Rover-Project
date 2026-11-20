@@ -9,7 +9,7 @@ Motor rightMotor(Pins::RIGHT_MOTOR_INPUT1, Pins::RIGHT_MOTOR_INPUT2, Pins::RIGHT
 Motor leftMotor(Pins::LEFT_MOTOR_INPUT1, Pins::LEFT_MOTOR_INPUT2, Pins::LEFT_MOTOR_PWM);
 MotorControl motorControl(rightMotor, leftMotor, Pins::MOTOR_STANDBY);
 
-constexpr uint8_t ITERATIONS = 10;
+constexpr uint8_t ITERATIONS = 5;
 bool terrain = false;
 
 const uint8_t straightPwm = terrain
@@ -54,7 +54,7 @@ void loop()
     Log.infoln("Pivoting right");
     for (int i = 0; i < ITERATIONS; i++)
     {
-        motorControl.right(turnPwm);
+        motorControl.right(turnPwm, turnPwm);
         delay(MotorTiming::PIVOT_STEP_MS);
         motorControl.stop();
         delay(MotorTiming::SETTLE_MS);
@@ -64,28 +64,28 @@ void loop()
     Log.infoln("Pivoting left");
     for (int i = 0; i < ITERATIONS; i++)
     {
-        motorControl.left(turnPwm);
+        motorControl.left(turnPwm, turnPwm);
         delay(MotorTiming::PIVOT_STEP_MS);
         motorControl.stop();
         delay(MotorTiming::SETTLE_MS);
     }
     delay(500);
 
-    Log.infoln("Arcing right");
+    Log.infoln("Nudging right");
     for (int i = 0; i < ITERATIONS; i++)
     {
         motorControl.forward(straightPwm, turnPwm);
-        delay(MotorTiming::ARC_STEP_MS);
+        delay(MotorTiming::NUDGE_STEP_MS);
         motorControl.stop();
         delay(MotorTiming::SETTLE_MS);
     }
     delay(500);
 
-    Log.infoln("Arcing left");
+    Log.infoln("Nudging left");
     for (int i = 0; i < ITERATIONS; i++)
     {
         motorControl.forward(turnPwm, straightPwm);
-        delay(MotorTiming::ARC_STEP_MS);
+        delay(MotorTiming::NUDGE_STEP_MS);
         motorControl.stop();
         delay(MotorTiming::SETTLE_MS);
     }

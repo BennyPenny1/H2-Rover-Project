@@ -20,6 +20,10 @@ void setup() {
 }
 
 void loop() {
-    // adjust this call
-    navigator.travelLine(Color::Black, Color::Blue);
+    navigator.travelLine(Color::Green, Color::Pink, Color::Blue);
+    Log.infoln("Reached destination");
+    while (true)
+    {
+        delay(500);
+    }
 }

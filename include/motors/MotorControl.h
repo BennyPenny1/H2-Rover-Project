@@ -6,8 +6,8 @@
 
 namespace MotorPwm
 {
-    constexpr uint8_t STRAIGHT_PWM = 60;
-    constexpr uint8_t TURN_PWM = 75;
+    constexpr uint8_t STRAIGHT_PWM = 75;
+    constexpr uint8_t TURN_PWM = 100;
 
     constexpr float STRAIGHT_OBSTACLE_MULTIPLIER = 1.75;
     constexpr float TURN_OBSTACLE_MULTIPLIER = 1.75;
@@ -15,10 +15,11 @@ namespace MotorPwm
 
 namespace MotorTiming
 {
-    constexpr uint16_t STRAIGHT_STEP_MS = 300; // going straight forward
-    constexpr uint16_t ARC_STEP_MS = 300; // forward arc while making a turning adjustment
-    constexpr uint16_t PIVOT_STEP_MS = 300; // turning in place
-    constexpr uint16_t SETTLE_MS = 100; // time it takes for rover to stop rolling
+    constexpr uint16_t STRAIGHT_STEP_MS = 80; // going straight forward
+    constexpr uint16_t NUDGE_STEP_MS = 90; // forward nudge while making a turning adjustment
+    constexpr uint16_t PIVOT_STEP_MS = 100; // turning in place
+    constexpr uint16_t SETTLE_MS = 85; // time it takes for rover to stop rolling
+    constexpr uint16_t CREEP_STEP_MS = 60;
 }
 
 static_assert(MotorPwm::STRAIGHT_PWM * MotorPwm::STRAIGHT_OBSTACLE_MULTIPLIER <= 255,
@@ -34,8 +35,8 @@ public:
 
     void forward(uint8_t rightPwm, uint8_t leftPwm);
     void backward(uint8_t rightPwm, uint8_t leftPwm);
-    void right(uint8_t pwm);
-    void left(uint8_t pwm);
+    void right(uint8_t forwardPwm, uint8_t backwardPwm);
+    void left(uint8_t forwardPwm, uint8_t backwardPwm);
     void stop();
 
     void arm();

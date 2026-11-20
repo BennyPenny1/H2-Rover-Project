@@ -11,13 +11,13 @@ void Navigator::travelLine(Color right, Color left, Color straight, Color destin
 {
     bool reachedDestination = false;
 
-    Color previousColor = Color::Unknown;
+    RecoveryState recoveryState;
+
     Color currentColor = Color::Unknown;
 
     while (!reachedDestination)
     {
         Log.traceln("---------start of iteration-----------");
-
         currentColor = _readColor();
 
         if (currentColor == destination)
@@ -25,28 +25,28 @@ void Navigator::travelLine(Color right, Color left, Color straight, Color destin
             Log.traceln("Reached Destination");
             reachedDestination = true;
         }
-        else if (currentColor == right) // turn left
-        {
-            Log.traceln("Arcing left");
-            _arc(false);
-            previousColor = right;
-        }
-        else if (currentColor == left) // turn right
-        {
-            Log.traceln("Arcing right");
-            _arc(true);
-            previousColor = left;
-        }
         else if (currentColor == straight)
         {
             Log.traceln("Going straight");
             _straight();
-            previousColor = straight;
+            _onLine(recoveryState, TurnDirection::Straight);
+        }
+        else if (currentColor == right)
+        {
+            Log.traceln("Nudging left");
+            _nudge(false);
+            _onLine(recoveryState, TurnDirection::Left);
+        }
+        else if (currentColor == left)
+        {
+            Log.traceln("Nudging right");
+            _nudge(true);
+            _onLine(recoveryState, TurnDirection::Right);
         }
         else
         {
-            Log.traceln("Previous Color: %s\nPivoting %s", toString(previousColor), previousColor == left ? "right" : "left");
-            _pivot(previousColor == left);
+            Log.traceln("Making Recovery Adjustment");
+            _makeRecoveryAdjustment(recoveryState);
         }
 
         Log.traceln("---------end of iteration-----------");
@@ -57,13 +57,13 @@ void Navigator::travelLine(Color right, Color left, Color destination)
 {
     bool reachedDestination = false;
 
-    Color previousColor = Color::Unknown;
+    RecoveryState recoveryState;
     Color currentColor = Color::Unknown;
+    Color previousColor = Color::Unknown;
 
     while (!reachedDestination)
     {
         Log.traceln("---------start of iteration-----------");
-
         currentColor = _readColor();
 
         if (currentColor == destination)
@@ -71,22 +71,32 @@ void Navigator::travelLine(Color right, Color left, Color destination)
             Log.traceln("Reached Destination");
             reachedDestination = true;
         }
-        else if (currentColor == right) // turn left
+        else if (currentColor == right || currentColor == left)
         {
-            Log.traceln("Arcing left");
-            _arc(false);
-            previousColor = right;
-        }
-        else if (currentColor == left) // turn right
-        {
-            Log.traceln("Arcing right");
-            _arc(true);
-            previousColor = left;
+            bool crossedBoundary = previousColor != Color::Unknown
+                && currentColor != previousColor;
+
+            bool turnRight = currentColor == left;
+
+            if (crossedBoundary)
+            {
+                Log.traceln("On the boundary, going forward");
+                _straight(true);
+            }
+            else
+            {
+                Log.traceln("Nudging %s", turnRight ? "right" : "left");
+                _nudge(turnRight);
+            }
+
+            previousColor = currentColor;
+            _onLine(recoveryState, turnRight ? TurnDirection::Right : TurnDirection::Left);
         }
         else
         {
-            Log.traceln("Previous Color: %s\nPivoting %s", toString(previousColor), previousColor == left ? "right" : "left");
-            _pivot(previousColor == left);
+            Log.traceln("Making recovery adjustment");
+            _makeRecoveryAdjustment(recoveryState);
+            previousColor = Color::Unknown;
         }
 
         Log.traceln("---------end of iteration-----------");
@@ -97,11 +107,7 @@ void Navigator::travelLine(Color straight, Color destination)
 {
     bool reachedDestination = false;
 
-    constexpr uint8_t DRIFT_STEPS = 2; // number of arc adjustments before declaring lost
-    bool isLost = false;
-    bool turnRight = true;
-    uint8_t sweep = DRIFT_STEPS;
-    uint8_t stepsTaken = 0;
+    RecoveryState recoveryState;
     Color currentColor = Color::Unknown;
 
     while (!reachedDestination)
@@ -117,49 +123,15 @@ void Navigator::travelLine(Color straight, Color destination)
         else if (currentColor == straight)
         {
             Log.traceln("Going Straight");
-            if (isLost)
-            {
-                turnRight = !turnRight;
-                Log.infoln("Was just lost, so flipping turn direction to %s", turnRight ? "right" : "left");
-            }
-            isLost = false;
-            sweep = DRIFT_STEPS;
-            stepsTaken = 0;
             _straight();
+            _onLine(recoveryState, TurnDirection::Straight);
         }
-        else if (!isLost) // arc adjustment
+        else
         {
-            if (stepsTaken < DRIFT_STEPS)
-            {
-                Log.traceln("Arcing to %s", turnRight ? "right" : "left");
-                _arc(turnRight);
-                stepsTaken++;
-            }
-            else // arc adjustments didnt work, switch to searching in place
-            {
-                isLost = true;
-                turnRight = !turnRight;
-                Log.traceln("Determined Rover is lost. Sweep Direction: %s", turnRight ? "right" : "left");
-                stepsTaken = 0;
-            }
+            Log.traceln("Making recovery adjustment");
+            _makeRecoveryAdjustment(recoveryState);
         }
-        else // lost so sweep in place
-        {
-            if (stepsTaken < sweep)
-            {
-                Log.traceln("Sweeping to the %s", turnRight ? "right" : "left");
-                _pivot(turnRight);
-                stepsTaken++;
-            }
-            else // sweep the other direction and widen the number of steps
-            {
-                turnRight = !turnRight;
-                sweep++;
-                stepsTaken = 0;
-                Log.traceln("Sweeping in other direction. Direction: %s, Sweep Steps: %d", turnRight ? "right" : "left",
-                          sweep);
-            }
-        }
+
 
         Log.traceln("---------end of iteration-----------");
     }
@@ -168,6 +140,7 @@ void Navigator::travelLine(Color straight, Color destination)
 void Navigator::turnUntil(Color destination, bool turnRight)
 {
     bool reachedDestination = false;
+
     Color currentColor = Color::Unknown;
 
     while (!reachedDestination) // turn left incrementally until find desired line
@@ -180,16 +153,63 @@ void Navigator::turnUntil(Color destination, bool turnRight)
         {
             Log.traceln("Reached Destination");
             reachedDestination = true;
-            break;
         }
         else // need to turn more
         {
             Log.traceln("Pivoting %s", turnRight ? "right" : "left");
-
             _pivot(turnRight);
         }
         Log.traceln("---------end of iteration-----------");
     }
+}
+
+void Navigator::_onLine(RecoveryState& recoveryState, TurnDirection turnDirection)
+{
+    if (turnDirection != TurnDirection::Straight)
+    {
+        recoveryState.sweepRight = turnDirection == TurnDirection::Right; // color indicates which side we're on
+    }
+    else if (recoveryState.sweepStepsTaken > 0) // assume we overcorrect
+    {
+        recoveryState.sweepRight = !recoveryState.sweepRight;
+    }
+
+    recoveryState.isLost = false;
+    recoveryState.sweepLimit = defaultSweepLimit;
+    recoveryState.sweepStepsTaken = 0;
+}
+
+
+void Navigator::_makeRecoveryAdjustment(RecoveryState& recoveryState)
+{
+    if (!recoveryState.isLost)
+    {
+        if (recoveryState.sweepStepsTaken < defaultSweepLimit)
+        {
+            Log.traceln("Nudging to %s", recoveryState.sweepRight ? "right" : "left");
+            _nudge(recoveryState.sweepRight);
+            recoveryState.sweepStepsTaken++;
+            return;
+        }
+        // arc adjustments didnt work, switch to searching in place
+        recoveryState.isLost = true;
+        recoveryState.sweepRight = !recoveryState.sweepRight; // first sweep goes against the last correction
+        recoveryState.sweepStepsTaken = 0;
+        Log.traceln("Determined Rover is lost. Sweep Direction: %s", recoveryState.sweepRight ? "right" : "left");
+    }
+    else if (recoveryState.sweepStepsTaken >= recoveryState.sweepLimit)
+    // sweep in current direction failed, go other way
+    {
+        recoveryState.sweepRight = !recoveryState.sweepRight;
+        recoveryState.sweepLimit += defaultSweepLimit;
+        recoveryState.sweepStepsTaken = 0;
+        Log.traceln("Flipping sweep direction to %s, Sweep Steps: %d", recoveryState.sweepRight ? "right" : "left",
+                    recoveryState.sweepLimit);
+    }
+
+    Log.traceln("Pivoting %s", recoveryState.sweepRight ? "right" : "left");
+    _pivot(recoveryState.sweepRight);
+    recoveryState.sweepStepsTaken++;
 }
 
 void Navigator::setDriveMode(DriveMode driveMode)
@@ -203,32 +223,30 @@ DriveMode Navigator::driveMode()
 }
 
 
-void Navigator::_arc(bool turnRight)
+void Navigator::_nudge(bool turnRight)
 {
-    uint8_t forwardPwm, turnPwm;
+    uint8_t pwm;
 
     switch (_driveMode)
     {
     case DriveMode::Terrain:
-        forwardPwm = MotorPwm::STRAIGHT_PWM * MotorPwm::STRAIGHT_OBSTACLE_MULTIPLIER;
-        turnPwm = MotorPwm::TURN_PWM * MotorPwm::TURN_OBSTACLE_MULTIPLIER;
+        pwm = MotorPwm::TURN_PWM * MotorPwm::TURN_OBSTACLE_MULTIPLIER;
         break;
     default:
-        forwardPwm = MotorPwm::STRAIGHT_PWM;
-        turnPwm = MotorPwm::TURN_PWM;
+        pwm = MotorPwm::TURN_PWM;
         break;
     }
 
     if (turnRight)
     {
-        _motorControl.forward(forwardPwm, turnPwm);
+        _motorControl.right(pwm, pwm * NUDGE_MULTIPLIER);
     }
     else
     {
-        _motorControl.forward(turnPwm, forwardPwm);
+        _motorControl.left(pwm, pwm * NUDGE_MULTIPLIER);
     }
 
-    delay(MotorTiming::ARC_STEP_MS);
+    delay(MotorTiming::NUDGE_STEP_MS);
 }
 
 void Navigator::_pivot(bool turnRight)
@@ -247,17 +265,17 @@ void Navigator::_pivot(bool turnRight)
 
     if (turnRight)
     {
-        _motorControl.right(turnPwm);
+        _motorControl.right(turnPwm, turnPwm);
     }
     else
     {
-        _motorControl.left(turnPwm);
+        _motorControl.left(turnPwm, turnPwm);
     }
 
     delay(MotorTiming::PIVOT_STEP_MS);
 }
 
-void Navigator::_straight()
+void Navigator::_straight(bool creep)
 {
     uint8_t forwardPwm;
     switch (_driveMode)
@@ -271,7 +289,7 @@ void Navigator::_straight()
     }
 
     _motorControl.forward(forwardPwm, forwardPwm);
-    delay(MotorTiming::STRAIGHT_STEP_MS);
+    delay(creep ? MotorTiming::CREEP_STEP_MS : MotorTiming::STRAIGHT_STEP_MS);
 }
 
 Color Navigator::_readColor()

@@ -1,6 +1,8 @@
 ﻿#ifndef H2_ROVER_PROJECT_COLOR_H
 #define H2_ROVER_PROJECT_COLOR_H
 
+#include <ArduinoLog.h>
+
 enum class Color
 {
     Black,
@@ -11,6 +13,7 @@ enum class Color
     Blue,
     Yellow,
     Pink,
+    Floor,
     Unknown,
 };
 
@@ -33,17 +36,19 @@ struct ColorMapping
 
 static constexpr ColorMapping COLOR_MAPPINGS[] =
 {
-    {Color::Black, 75, 98, 79},
+    {Color::Black, 77, 103, 73},
     {Color::White, 63, 101, 84},
-    {Color::Purple, 59, 79, 121},
+    {Color::Purple, 66, 95, 100},
     {Color::Red, 151, 59, 55},
-    {Color::Green, 61, 135, 52},
-    {Color::Blue, 31, 84, 139},
-    {Color::Yellow, 91, 115, 39},
-    {Color::Pink, 109, 71, 77},
+    {Color::Green, 70, 124, 57},
+    {Color::Blue, 54, 94, 115},
+    {Color::Yellow, 88, 117, 43},
+    {Color::Pink, 97, 82, 77},
+    {Color::Floor, 87.54, 101.49, 67,}
 };
-static constexpr float MAX_DISTANCE = 20; // max distance from reference before declaring color as unknown
-static constexpr uint16_t BLACK_WHITE_C_THRESHOLD = 450; // if c is more than this, we consider it white, else black
+static constexpr float MAX_DISTANCE = 30; // max distance from reference before declaring color as unknown
+static constexpr uint16_t BLACK_FLOOR_C_THRESHOLD = 160; // if c is more than this, we consider it floor, else black
+static constexpr uint16_t FLOOR_WHITE_C_THRESHOLD = 450;
 
 
 inline static NormalizedRgbc normalizeRawRgbc(const RawRgbc& rawRgbc)
@@ -56,12 +61,14 @@ inline static NormalizedRgbc normalizeRawRgbc(const RawRgbc& rawRgbc)
 
     auto clear = static_cast<float>(rawRgbc.c);
 
-    return NormalizedRgbc{
+    auto normalizedRgbc = NormalizedRgbc{
         (float)rawRgbc.r / clear * 255,
         (float)rawRgbc.g / clear * 255,
         (float)rawRgbc.b / clear * 255,
         rawRgbc.c
     };
+    Log.verboseln("Normalized Values: r: %F, g: %F, b: %F", normalizedRgbc.r, normalizedRgbc.g, normalizedRgbc.b);
+    return normalizedRgbc;
 }
 
 inline static Color NormalizedRgbcToColor(const NormalizedRgbc& normalizedRgbc)
@@ -71,10 +78,16 @@ inline static Color NormalizedRgbcToColor(const NormalizedRgbc& normalizedRgbc)
 
     for (const ColorMapping& colorMapping : COLOR_MAPPINGS)
     {
+        if (colorMapping.color == Color::Black
+            || colorMapping.color == Color::White
+            || colorMapping.color == Color::Floor)
+        {
+            continue;
+        }
+
         float distance = fabsf(normalizedRgbc.r - colorMapping.r)
             + fabsf(normalizedRgbc.g - colorMapping.g)
             + fabsf(normalizedRgbc.b - colorMapping.b);
-
 
         if (distance < bestDistance)
         {
@@ -83,12 +96,21 @@ inline static Color NormalizedRgbcToColor(const NormalizedRgbc& normalizedRgbc)
         }
     }
 
-    if (bestColorMatch == Color::Black || bestColorMatch == Color::White)
+    if (bestColorMatch != Color::Unknown)
     {
-        return normalizedRgbc.c > BLACK_WHITE_C_THRESHOLD ? Color::White : Color::Black;
+        return bestColorMatch;
     }
 
-    return bestColorMatch;
+    // neutral cluster: brightness decides
+    if (normalizedRgbc.c < BLACK_FLOOR_C_THRESHOLD)
+    {
+        return Color::Black;
+    }
+    if (normalizedRgbc.c < FLOOR_WHITE_C_THRESHOLD)
+    {
+        return Color::Floor;
+    }
+    return Color::White;
 }
 
 inline const char* toString(Color color)
@@ -103,6 +125,7 @@ inline const char* toString(Color color)
     case Color::Blue: return "BLUE";
     case Color::Yellow: return "YELLOW";
     case Color::Pink: return "PINK";
+    case Color::Floor: return "FLOOR";
     default: return "UNKNOWN";
     }
 }

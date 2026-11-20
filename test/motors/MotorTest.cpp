@@ -1,10 +1,10 @@
 ﻿#include <Arduino.h>
 
 #include "ArduinoLog.h"
-#include "MotorControl.h"
 #include "Pins.h"
+#include "motors/MotorControl.h"
 
-constexpr bool rightMotor = true;
+constexpr bool rightMotor = false;
 
 constexpr pin_size_t in1 = rightMotor ? Pins::RIGHT_MOTOR_INPUT1 : Pins::LEFT_MOTOR_INPUT1;
 constexpr pin_size_t in2 = rightMotor ? Pins::RIGHT_MOTOR_INPUT2 : Pins::LEFT_MOTOR_INPUT2;
