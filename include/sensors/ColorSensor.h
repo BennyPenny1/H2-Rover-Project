@@ -11,7 +11,7 @@ public:
     ColorSensor();
     bool begin();
 
-    Color readColor();
+    Color readColor(bool terrain = false);
     RawRgbc readRawData();
 
 private:

@@ -20,6 +20,6 @@ void setup()
 
 void loop()
 {
-    colorSensor.readColor();
+    colorSensor.readColor(true);
     delay(READING_INTERVAL_MS);
 }

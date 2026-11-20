@@ -34,7 +34,7 @@ struct ColorMapping
     float r, g, b;
 };
 
-static constexpr ColorMapping COLOR_MAPPINGS[] =
+static constexpr ColorMapping NORMAL_COLOR_MAPPINGS[] =
 {
     {Color::Black, 77, 103, 73},
     {Color::White, 63, 101, 84},
@@ -46,6 +46,19 @@ static constexpr ColorMapping COLOR_MAPPINGS[] =
     {Color::Pink, 97, 82, 77},
     {Color::Floor, 87.54, 101.49, 67,}
 };
+
+static constexpr ColorMapping TERRAIN_COLOR_MAPPINGS[] =
+{
+    {Color::Black, 83, 102, 77},
+    {Color::White, 63, 101, 84},
+    {Color::Purple, 73, 90, 109},
+    {Color::Red, 151, 59, 55},
+    {Color::Green, 70, 131, 53},
+    {Color::Yellow, 91, 117, 42},
+    {Color::Pink, 114, 75, 72},
+    {Color::Floor, 82, 102.49, 71,}
+};
+
 static constexpr float MAX_DISTANCE = 30; // max distance from reference before declaring color as unknown
 static constexpr uint16_t BLACK_FLOOR_C_THRESHOLD = 160; // if c is more than this, we consider it floor, else black
 static constexpr uint16_t FLOOR_WHITE_C_THRESHOLD = 450;
@@ -71,13 +84,19 @@ inline static NormalizedRgbc normalizeRawRgbc(const RawRgbc& rawRgbc)
     return normalizedRgbc;
 }
 
-inline static Color NormalizedRgbcToColor(const NormalizedRgbc& normalizedRgbc)
-{
+inline static Color NormalizedRgbcToColor(const NormalizedRgbc& normalizedRgbc, bool terrain = false) {
     Color bestColorMatch = Color::Unknown;
     float bestDistance = MAX_DISTANCE;
 
-    for (const ColorMapping& colorMapping : COLOR_MAPPINGS)
+    const ColorMapping* colorMappings = terrain ? TERRAIN_COLOR_MAPPINGS : NORMAL_COLOR_MAPPINGS;
+    const size_t count = terrain
+                             ? sizeof(TERRAIN_COLOR_MAPPINGS) / sizeof(TERRAIN_COLOR_MAPPINGS[0])
+                             : sizeof(NORMAL_COLOR_MAPPINGS) / sizeof(NORMAL_COLOR_MAPPINGS[0]);
+
+    for (size_t i = 0; i < count; i++)
     {
+        const ColorMapping& colorMapping = colorMappings[i];
+
         if (colorMapping.color == Color::Black
             || colorMapping.color == Color::White
             || colorMapping.color == Color::Floor)

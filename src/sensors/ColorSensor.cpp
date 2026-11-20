@@ -15,7 +15,7 @@ bool ColorSensor::begin()
     return _initialized;
 }
 
-Color ColorSensor::readColor()
+Color ColorSensor::readColor(bool terrain)
 {
     RawRgbc rgbc = readRawData();
 
@@ -24,7 +24,7 @@ Color ColorSensor::readColor()
         return Color::Unknown;
     }
 
-    Color color = NormalizedRgbcToColor(normalizeRawRgbc(rgbc));
+    Color color = NormalizedRgbcToColor(normalizeRawRgbc(rgbc), terrain);
     Log.verboseln("Color: %s", toString(color));
     return color;
 }

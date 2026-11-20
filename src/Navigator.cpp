@@ -296,7 +296,6 @@ Color Navigator::_readColor()
 {
     _motorControl.stop();
     delay(MotorTiming::SETTLE_MS);
-
-    Color color = _colorSensor.readColor();
+    Color color = _colorSensor.readColor(_driveMode == DriveMode::Terrain);
     return color;
 }

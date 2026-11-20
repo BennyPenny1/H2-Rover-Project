@@ -10,7 +10,7 @@ namespace MotorPwm
     constexpr uint8_t TURN_PWM = 100;
 
     constexpr float STRAIGHT_OBSTACLE_MULTIPLIER = 1.75;
-    constexpr float TURN_OBSTACLE_MULTIPLIER = 1.75;
+    constexpr float TURN_OBSTACLE_MULTIPLIER = 1.1;
 }
 
 namespace MotorTiming
