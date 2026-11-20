@@ -76,15 +76,38 @@ void loop()
     }
     Log.infoln("Beginning Phase 2");
 
+    uint8_t sampleNumber = 1;
+
     while (true)
     {
+        Log.infoln("Sample number: %d. Waiting to start.", sampleNumber);
+
+        while (!button.isPressed())
+        {
+            delay(500);
+        }
+        Log.infoln("Taking sample");
+        delay(3000);
+
         float temperature = temperatureSensor.readTemperature();
         float humidity = temperatureSensor.readHumidity();
-        float turbidity = turbiditySensor.readTurbidity();
+        if (isnan(temperature) || isnan(humidity))
+        {
+            delay(2000);
+            continue;
+        }
+        float turbidity = turbiditySensor.readAveragedTurbidity();
 
         networkManager.ensureConnected(Network::TEAM_ID_MSG);
-        networkManager.sendData(Network::serializeMeasurements(temperature, humidity, turbidity));
 
-        delay(Network::SEND_MEASUREMENTS_INTERVAL_MS);
+        if (networkManager.sendData(Network::serializeMeasurements(temperature, humidity, turbidity)))
+        {
+            Log.infoln("Measurements successfully sent.");
+            sampleNumber++;
+        }
+        else
+        {
+            Log.errorln("Measurements failed to send");
+        }
     }
 }

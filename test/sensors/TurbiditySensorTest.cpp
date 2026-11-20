@@ -2,7 +2,7 @@
 
 #include "ArduinoLog.h"
 #include "Pins.h"
-#include "TurbiditySensor.h"
+#include "sensors/TurbiditySensor.h"
 
 TurbiditySensor turbiditySensor(Pins::TURBIDITY_SENSOR);
 float humidity, temperature;
@@ -13,6 +13,6 @@ void setup() {
 }
 
 void loop() {
-    turbiditySensor.readTurbidity();
+    turbiditySensor.readAveragedTurbidity();
     delay(500);
 }
