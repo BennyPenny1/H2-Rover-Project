@@ -35,7 +35,7 @@ void loop()
 
     for (int i = 0; i < NUM_READINGS; i++)
     {
-        RawRgbc reading = colorSensor.readRawData();
+        RawRgbc reading = colorSensor.getReading();
 
         average.r += reading.r;
         average.g += reading.g;

@@ -4,17 +4,29 @@
 #include <cstdint>
 #include "Arduino.h"
 
-
+/**
+ * @brief Simulates a button press with a jumper cable
+ */
 class Button
 {
 public:
     Button(uint8_t pin);
+
+    /**
+     * @brief Configures the pins.
+     *
+     * Must call before reading whether it is pressed or not
+     */
     void begin();
 
+    /**
+     * @return Whether or not the button has been pressed
+     */
     bool isPressed();
 
 private:
     uint8_t _pin;
+    bool _begun = false;
 };
 
 

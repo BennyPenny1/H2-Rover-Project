@@ -7,7 +7,7 @@
 ColorSensor colorSensor;
 Motor rightMotor(Pins::RIGHT_MOTOR_INPUT1, Pins::RIGHT_MOTOR_INPUT2, Pins::RIGHT_MOTOR_PWM);
 Motor leftMotor(Pins::LEFT_MOTOR_INPUT1, Pins::LEFT_MOTOR_INPUT2, Pins::LEFT_MOTOR_PWM);
-MotorControl motorControl(rightMotor, leftMotor, Pins::MOTOR_STANDBY);
+MotorCoordinator motorControl(rightMotor, leftMotor, Pins::MOTOR_STANDBY);
 Navigator navigator(motorControl, colorSensor);
 
 void setup() {
@@ -20,15 +20,15 @@ void setup() {
 }
 
 void loop() {
-    //Log.infoln("Travelling first segment");
-    //navigator.travelLine(Color::Green, Color::Yellow, Color::Purple, Color::Blue);
-    //
-    //motorControl.forward(MotorPwm::STRAIGHT_PWM, MotorPwm::STRAIGHT_PWM);
-    //delay(MotorTiming::FIRST_CHECKPOINT_TURN_MS);
-    //
-    //Log.infoln("Turning");
-    //navigator.turnUntil(Color::Pink, true);
-    //
+    Log.infoln("Travelling first segment");
+    navigator.travelLine(Color::Green, Color::Yellow, Color::Purple, Color::Blue);
+
+    motorControl.forward(MotorPwm::STRAIGHT, MotorPwm::STRAIGHT);
+    delay(MotorTiming::FIRST_CHECKPOINT_TURN_MS);
+
+    Log.infoln("Turning");
+    navigator.turnUntil(Color::Pink, true);
+
     ////Log.infoln("Travelling second segment");
     ////navigator.travelLine(Color::Black, Color::Blue);
     //

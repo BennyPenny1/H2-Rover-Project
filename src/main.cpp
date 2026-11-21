@@ -2,30 +2,25 @@
 
 #include "sensors/ColorSensor.h"
 #include "motors/Motor.h"
-#include "motors/MotorControl.h"
+#include "motors/MotorCoordinator.h"
 #include "Pins.h"
 #include "sensors/TemperatureSensor.h"
 #include "ArduinoLog.h"
 #include "sensors/Button.h"
 #include "Navigator.h"
-#include "network/NetworkManager.h"
 #include "sensors/TurbiditySensor.h"
-#include "network/Network.h"
+#include "network/TcpServer.h"
+#include "network/TcpServerLink.h"
 
 TemperatureSensor temperatureSensor(Pins::TEMPERATURE_SENSOR);
 TurbiditySensor turbiditySensor(Pins::TURBIDITY_SENSOR);
 ColorSensor colorSensor;
 Motor rightMotor(Pins::RIGHT_MOTOR_INPUT1, Pins::RIGHT_MOTOR_INPUT2, Pins::RIGHT_MOTOR_PWM);
 Motor leftMotor(Pins::LEFT_MOTOR_INPUT1, Pins::LEFT_MOTOR_INPUT2, Pins::LEFT_MOTOR_PWM);
-MotorControl motorControl(rightMotor, leftMotor, Pins::MOTOR_STANDBY);
+MotorCoordinator motorControl(rightMotor, leftMotor, Pins::MOTOR_STANDBY);
 Button button(Pins::SECOND_PHASE_BUTTON);
 Navigator navigator(motorControl, colorSensor);
-NetworkManager networkManager(NetworkConfig{
-    Network::SERVER_IP,
-    Network::SERVER_PORT,
-    Network::SSID,
-    Network::PASSWORD,
-});
+TcpServerLink tcpServerLink;
 
 void setup()
 {
@@ -40,7 +35,7 @@ void setup()
     motorControl.begin();
     button.begin();
 
-    networkManager.connect();
+    tcpServerLink.connect();
 }
 
 void loop()
@@ -50,7 +45,7 @@ void loop()
     Log.infoln("Travelling first segment");
     navigator.travelLine(Color::Green, Color::Yellow, Color::Purple, Color::Blue);
 
-    motorControl.forward(MotorPwm::STRAIGHT_PWM, MotorPwm::STRAIGHT_PWM);
+    motorControl.forward(MotorPwm::STRAIGHT, MotorPwm::STRAIGHT);
     delay(MotorTiming::FIRST_CHECKPOINT_TURN_MS);
 
     Log.infoln("Turning");
@@ -61,7 +56,7 @@ void loop()
 
     Log.infoln("Travelling terrain segment");
 
-    navigator.setDriveMode(DriveMode::Terrain);
+    navigator.setTerrainMode(true);
     navigator.straightUntil(Color::White);
 
     Log.infoln("Finished Course");
@@ -88,20 +83,15 @@ void loop()
             delay(500);
         }
         Log.infoln("Taking sample");
-        delay(3000);
+        delay(TcpServer::MESSAGE_INTERVAL_MS);
 
-        float temperature = temperatureSensor.readTemperature();
-        float humidity = temperatureSensor.readHumidity();
-        if (isnan(temperature) || isnan(humidity))
-        {
-            delay(2000);
-            continue;
-        }
-        float turbidity = turbiditySensor.readAveragedTurbidity();
+        float temperature = temperatureSensor.getTemperatureReading();
+        float humidity = temperatureSensor.getHumidityReading();
+        float turbidity = turbiditySensor.getReading();
 
-        networkManager.ensureConnected(Network::TEAM_ID_MSG);
+        tcpServerLink.ensureConnected(TcpServer::TEAM_ID_MSG);
 
-        if (networkManager.sendData(Network::serializeMeasurements(temperature, humidity, turbidity)))
+        if (tcpServerLink.sendData(TcpServer::serializeMeasurements(temperature, humidity, turbidity)))
         {
             Log.infoln("Measurements successfully sent.");
             sampleNumber++;

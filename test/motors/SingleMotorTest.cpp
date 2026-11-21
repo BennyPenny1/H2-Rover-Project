@@ -3,7 +3,7 @@
 #include "ArduinoLog.h"
 #include "Navigator.h"
 #include "Pins.h"
-#include "motors/MotorControl.h"
+#include "motors/MotorCoordinator.h"
 
 constexpr bool rightMotor = true;
 
@@ -29,12 +29,12 @@ void setup()
 void loop()
 {
     Log.infoln("FORWARD");
-    motor.forward(MotorPwm::STRAIGHT_PWM);
+    motor.forward(MotorPwm::STRAIGHT);
     delay(2000);
 
 
     Log.infoln("BACKWARD");
-    motor.backward(MotorPwm::STRAIGHT_PWM * MotorPwm::STRAIGHT_OBSTACLE_MULTIPLIER);
+    motor.backward(MotorPwm::STRAIGHT * MotorPwm::STRAIGHT_OBSTACLE_MULTIPLIER);
     delay(2000);
 
     Log.infoln("BRAKE");

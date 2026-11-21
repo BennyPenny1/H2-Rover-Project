@@ -3,12 +3,12 @@
 #include "ArduinoLog.h"
 #include "Navigator.h"
 #include "../../include/motors/Motor.h"
-#include "../../include/motors/MotorControl.h"
+#include "../../include/motors/MotorCoordinator.h"
 #include "Pins.h"
 
 Motor rightMotor(Pins::RIGHT_MOTOR_INPUT1, Pins::RIGHT_MOTOR_INPUT2, Pins::RIGHT_MOTOR_PWM);
 Motor leftMotor(Pins::LEFT_MOTOR_INPUT1, Pins::LEFT_MOTOR_INPUT2, Pins::LEFT_MOTOR_PWM);
-MotorControl motorControl(rightMotor, leftMotor, Pins::MOTOR_STANDBY);
+MotorCoordinator motorControl(rightMotor, leftMotor, Pins::MOTOR_STANDBY);
 
 constexpr uint8_t ITERATIONS = 10;
 bool terrain = false;

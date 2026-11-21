@@ -2,12 +2,12 @@
 #include "ArduinoLog.h"
 
 
-Navigator::Navigator(MotorControl& motorControl, ColorSensor& colorSensor)
+Navigator::Navigator(MotorCoordinator& motorControl, ColorSensor& colorSensor)
     : _motorControl(motorControl), _colorSensor(colorSensor)
 {
 }
 
-void Navigator::travelLine(Color right, Color left, Color straight, Color destination)
+void Navigator::travelLine(Color right, Color left, Color center, Color destination)
 {
     bool reachedDestination = false;
 
@@ -25,7 +25,7 @@ void Navigator::travelLine(Color right, Color left, Color straight, Color destin
             Log.traceln("Reached Destination");
             reachedDestination = true;
         }
-        else if (currentColor == straight)
+        else if (currentColor == center)
         {
             Log.traceln("Going straight");
             _straight();
@@ -34,13 +34,13 @@ void Navigator::travelLine(Color right, Color left, Color straight, Color destin
         else if (currentColor == right)
         {
             Log.traceln("Nudging left");
-            _nudge(false);
+            _softPivot(false);
             _onLine(recoveryState, TurnDirection::Left);
         }
         else if (currentColor == left)
         {
             Log.traceln("Nudging right");
-            _nudge(true);
+            _softPivot(true);
             _onLine(recoveryState, TurnDirection::Right);
         }
         else
@@ -74,7 +74,7 @@ void Navigator::travelLine(Color right, Color left, Color destination)
         {
             const bool turnRight = currentColor == left;
             Log.traceln("Arcing %s", turnRight ? "right" : "left");
-            _arc(turnRight);
+            _curve(turnRight);
             _onLine(recoveryState, turnRight ? TurnDirection::Right : TurnDirection::Left);
         }
         else
@@ -87,7 +87,7 @@ void Navigator::travelLine(Color right, Color left, Color destination)
     }
 }
 
-void Navigator::travelLine(Color straight, Color destination)
+void Navigator::travelLine(Color line, Color destination)
 {
     bool reachedDestination = false;
 
@@ -104,7 +104,7 @@ void Navigator::travelLine(Color straight, Color destination)
             Log.traceln("Reached Destination");
             reachedDestination = true;
         }
-        else if (currentColor == straight)
+        else if (currentColor == line)
         {
             Log.traceln("Going Straight");
             _straight();
@@ -167,7 +167,6 @@ void Navigator::straightUntil(Color destination)
         else // need to go forward more
         {
             _straight();
-            delay(MotorTiming::STRAIGHT_STEP_MS);
         }
         Log.traceln("---------end of iteration-----------");
     }
@@ -197,7 +196,7 @@ void Navigator::_makeRecoveryAdjustment(RecoveryState& recoveryState)
         if (recoveryState.sweepStepsTaken < defaultSweepLimit)
         {
             Log.traceln("Nudging to %s", recoveryState.sweepRight ? "right" : "left");
-            _nudge(recoveryState.sweepRight);
+            _softPivot(recoveryState.sweepRight);
             recoveryState.sweepStepsTaken++;
             return;
         }
@@ -222,122 +221,76 @@ void Navigator::_makeRecoveryAdjustment(RecoveryState& recoveryState)
     recoveryState.sweepStepsTaken++;
 }
 
-void Navigator::setDriveMode(DriveMode driveMode)
+void Navigator::setTerrainMode(bool terrainMode)
 {
-    _driveMode = driveMode;
+    _isTerrainMode = terrainMode;
 }
 
-DriveMode Navigator::driveMode()
+bool Navigator::terrainMode() const
 {
-    return _driveMode;
+    return _isTerrainMode;
 }
 
 
-void Navigator::_nudge(bool turnRight)
+void Navigator::_softPivot(bool turnRight)
 {
-    uint8_t pwm;
-
-    switch (_driveMode)
-    {
-    case DriveMode::Terrain:
-        pwm = MotorPwm::TURN_PWM * MotorPwm::TURN_OBSTACLE_MULTIPLIER;
-        break;
-    default:
-        pwm = MotorPwm::TURN_PWM;
-        break;
-    }
+    uint8_t forwardPwm = MotorPwm::SOFT_PIVOT_FORWARD;
+    uint8_t backwardPwm = MotorPwm::SOFT_PIVOT_BACKWARD;
 
     if (turnRight)
     {
-        _motorControl.right(pwm, pwm * MotorPwm::NUDGE_MULTIPLIER);
+        _motorControl.right(forwardPwm, backwardPwm);
     }
     else
     {
-        _motorControl.left(pwm, pwm * MotorPwm::NUDGE_MULTIPLIER);
+        _motorControl.left(forwardPwm, backwardPwm);
     }
 
-    delay(MotorTiming::NUDGE_STEP_MS);
+    delay(MotorTiming::SOFT_PIVOT_MS);
 }
 
 void Navigator::_pivot(bool turnRight)
 {
-    uint8_t turnPwm;
-
-    switch (_driveMode)
-    {
-    case DriveMode::Terrain:
-        turnPwm = MotorPwm::TURN_PWM * MotorPwm::TURN_OBSTACLE_MULTIPLIER;
-        break;
-    default:
-        turnPwm = MotorPwm::TURN_PWM;
-        break;
-    }
-
     if (turnRight)
     {
-        _motorControl.right(turnPwm, turnPwm);
+        _motorControl.right(MotorPwm::PIVOT_PWM, MotorPwm::PIVOT_PWM);
     }
     else
     {
-        _motorControl.left(turnPwm, turnPwm);
+        _motorControl.left(MotorPwm::PIVOT_PWM, MotorPwm::PIVOT_PWM);
     }
 
-    delay(MotorTiming::PIVOT_STEP_MS);
+    delay(MotorTiming::PIVOT_MS);
 }
-void Navigator::_arc(bool turnRight)
+
+void Navigator::_curve(bool turnRight)
 {
-    uint8_t outerPwm;
-    switch (_driveMode)
-    {
-    case DriveMode::Terrain:
-        outerPwm = MotorPwm::STRAIGHT_PWM * MotorPwm::STRAIGHT_OBSTACLE_MULTIPLIER;
-        break;
-    default:
-        outerPwm = MotorPwm::STRAIGHT_PWM;
-        break;
-    }
-
-    const uint8_t innerPwm = outerPwm * MotorPwm::ARC_INNER_MULTIPLIER;
-
     if (turnRight)
     {
-        _motorControl.forward(innerPwm, outerPwm);
+        _motorControl.forward(MotorPwm::CURVE_INNER, MotorPwm::CURVE_OUTER);
     }
     else
     {
-        _motorControl.forward(outerPwm, innerPwm);
+        _motorControl.forward(MotorPwm::CURVE_OUTER, MotorPwm::CURVE_INNER);
     }
 
-    delay(MotorTiming::ARC_STEP_MS);
+    delay(MotorTiming::CURVE_MS);
 }
 
 void Navigator::_straight()
 {
-    uint8_t forwardPwm;
-    switch (_driveMode)
-    {
-    case DriveMode::Terrain:
-        forwardPwm = MotorPwm::STRAIGHT_PWM * MotorPwm::STRAIGHT_OBSTACLE_MULTIPLIER;
-        break;
-    default:
-        forwardPwm = MotorPwm::STRAIGHT_PWM;
-        break;
-    }
+    uint8_t forwardPwm = _isTerrainMode ? MotorPwm::STRAIGHT * MotorPwm::STRAIGHT_TERRAIN_MULTIPLIER : MotorPwm::STRAIGHT;
+    uint16_t delayMs = _isTerrainMode ? MotorPwm::STRAIGHT * MotorPwm::STRAIGHT_TERRAIN_MULTIPLIER : MotorPwm::STRAIGHT;
 
     _motorControl.forward(forwardPwm, forwardPwm);
 
-    if (_driveMode == DriveMode::Terrain)
-    {
-        return;
-    }
-
-    delay(MotorTiming::STRAIGHT_STEP_MS);
+    delay(delayMs);
 }
 
 Color Navigator::_readColor()
 {
     _motorControl.stop();
     delay(MotorTiming::SETTLE_MS);
-    Color color = _colorSensor.readColor(_driveMode == DriveMode::Terrain);
+    Color color = normalizedRgbcToColor(normalizeRawRgbc(_colorSensor.getReading()));
     return color;
 }

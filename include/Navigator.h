@@ -2,56 +2,111 @@
 #define H2_ROVER_PROJECT_LINEFOLLOWER_H
 
 #include "sensors/ColorSensor.h"
-#include "motors/MotorControl.h"
+#include "motors/MotorCoordinator.h"
 
-enum class DriveMode
-{
-    Normal,
-    Terrain
-};
-
-
+/**
+ * @brief Motor PWM constants for different types of turns the navigator uses
+ */
 namespace MotorPwm
 {
-    constexpr uint8_t STRAIGHT_PWM = 105;
-    constexpr uint8_t TURN_PWM = 155;
+    constexpr uint8_t STRAIGHT = 105; ///< Pwm for driving straight
+    constexpr uint8_t CURVE_OUTER = 105; ///< Pwm for the outside motor of a curve adjustment
+    constexpr uint8_t CURVE_INNER = 75; ///< Pwm for the inside motor of a curve adjustment
+    constexpr uint8_t SOFT_PIVOT_FORWARD = 155; ///< Pwm for the motor driving forwards durning a soft pivot
+    constexpr uint8_t SOFT_PIVOT_BACKWARD = 100; ///< Pwm for the motor driving backwards during a soft pivot
+    constexpr uint8_t PIVOT_PWM = 155; ///< Pwm for a pivot
 
-    constexpr float STRAIGHT_OBSTACLE_MULTIPLIER = 2;
-    constexpr float TURN_OBSTACLE_MULTIPLIER = 1.1;
-    constexpr float ARC_INNER_MULTIPLIER = 0.8 ;
-    constexpr float NUDGE_MULTIPLIER = .65;
+    constexpr float STRAIGHT_TERRAIN_MULTIPLIER = 2; ///< Multiplier of the straight pwm when going over the terrain
 }
 
+static_assert(MotorPwm::STRAIGHT * MotorPwm::STRAIGHT_TERRAIN_MULTIPLIER <= 255,
+              "Terrain straight PWM exceeds 255");
+
+/**
+ * @brief Motor timing constants for lengths of the types of turns that the navigator uses
+ */
 namespace MotorTiming
 {
-    constexpr uint16_t STRAIGHT_STEP_MS = 100; // going straight forward
-    constexpr uint16_t ARC_STEP_MS = 100; // mostly forward with turn adjustment
-    constexpr uint16_t NUDGE_STEP_MS = 100; // less aggressive than pivot
-    constexpr uint16_t PIVOT_STEP_MS = 125; // turning in place
-    constexpr uint16_t SETTLE_MS = 85; // time it takes for rover to stop rolling
+    constexpr uint16_t STRAIGHT_MS = 100; ///< How long the motor will drive straight for
+    constexpr uint16_t STRAIGHT_TERRAIN_MS = 500;
+    constexpr uint16_t CURVE_MS = 100; ///< How long the motor curves for
+    constexpr uint16_t SOFT_PIVOT_MS = 100; ///< How long the motor soft pivots for
+    constexpr uint16_t PIVOT_MS = 125; ///< How long the rover pivots for
+    constexpr uint16_t SETTLE_MS = ColorSensor::INTEGRATION_TIME_MS * 2; ///< Time between steps
 
-    constexpr  uint16_t FIRST_CHECKPOINT_TURN_MS = 500;
-    constexpr  uint16_t FIRST_CHECKPOINT_STRAIGHT_MS = 350;
+    /// How long to drive straight after hitting the first checkpoint when turning towards the medium or hard path
+    constexpr  uint16_t FIRST_CHECKPOINT_TURN_MS = 350;
+    /// How long to drive straight after hitting the first checkpoint when going straight towards the easy path
+    constexpr  uint16_t FIRST_CHECKPOINT_STRAIGHT_MS = 350; ///<
 }
 
-static_assert(MotorPwm::STRAIGHT_PWM * MotorPwm::STRAIGHT_OBSTACLE_MULTIPLIER <= 255,
-              "Terrain straight PWM exceeds 255");
-static_assert(MotorPwm::TURN_PWM * MotorPwm::TURN_OBSTACLE_MULTIPLIER <= 255,
-              "Terrain turn PWM exceeds 255");
 
+/**
+ * @brief Coordinator of the color sensor and motors to traverse the different paths
+ */
 class Navigator
 {
 public:
-    Navigator(MotorControl& motorControl, ColorSensor& colorSensor);
+    Navigator(MotorCoordinator& motorControl, ColorSensor& colorSensor);
 
-    void setDriveMode(DriveMode driveMode);
-    DriveMode driveMode();
+    /**
+     * @brief Sets whether the rover is travelling in terrain mode
+     *
+     * Terrain mode increases the PWM values of the steps via their multiplier
+     */
+    void setTerrainMode(bool terrain);
 
-    void travelLine(Color straight, Color destination);
+    /**
+     * @return Whether the rover is travelling in terrain mode
+     */
+    bool terrainMode() const;
+
+    /**
+     * @brief Follows the line until it senses the destination color
+     *
+     * This overload is for the hard path
+     *
+     * @param line The color to follow
+     * @param destination The color that indicates the path has ended
+     */
+    void travelLine(Color line, Color destination);
+
+    /**
+     * @brief Follows the colors until it senses the destination color
+     *
+     * This overload is for the medium path
+     *
+     * @param right The color on the right side of the path
+     * @param left The color on the left side of the path
+     * @param destination The color that indicates the path has ended
+     */
     void travelLine(Color right, Color left, Color destination);
-    void travelLine(Color right, Color left, Color straight, Color destination);
 
+    /**
+     * @brief Follows the colors until it senses the destination color
+     *
+     * This overload is for the easy path
+     *
+     * @param right The color on the right side of the path
+     * @param left The color on the left side of the path
+     * @param center The color in the center of the path
+     * @param destination The color that indicates the path has ended
+     */
+    void travelLine(Color right, Color left, Color center, Color destination);
+
+    /**
+     * @brief Turns the rover until it senses the destination color
+     *
+     * @param destination The color that indicates the rover to stop turning
+     * @param turnRight Whether to turn right or left
+     */
     void turnUntil(Color destination, bool turnRight);
+
+    /**
+     * @brief Drives the rover straight until it senses the destination color
+     *
+     * @param destination The color that indicates the rover to stop going straight
+     */
     void straightUntil(Color destination);
 
 private:
@@ -74,17 +129,17 @@ private:
     void _onLine(RecoveryState& recoveryState, TurnDirection turnDirection);
 
     void _pivot(bool turnRight);
-    void _nudge(bool turnRight);
-    void _arc(bool turnRight);
+    void _softPivot(bool turnRight);
+    void _curve(bool turnRight);
     void _straight();
     Color _readColor();
 
     static constexpr uint8_t defaultSweepLimit = 4; // number of arc adjustments before declaring lost
 
-    MotorControl& _motorControl;
+    MotorCoordinator& _motorControl;
     ColorSensor& _colorSensor;
 
-    DriveMode _driveMode = DriveMode::Normal;
+    bool _isTerrainMode = false;
 };
 
 

@@ -3,7 +3,7 @@
 
 ColorSensor::ColorSensor()
     : _colorSensor(
-        TCS34725_INTEGRATIONTIME_50MS,
+        INTEGRATION_TIME_MS,
         TCS34725_GAIN_4X
     )
 {
@@ -11,28 +11,15 @@ ColorSensor::ColorSensor()
 
 bool ColorSensor::begin()
 {
-    _initialized = _colorSensor.begin();
-    return _initialized;
+    _begun = _colorSensor.begin();
+    return _begun;
 }
 
-Color ColorSensor::readColor(bool terrain)
+RawRgbc ColorSensor::getReading()
 {
-    RawRgbc rgbc = readRawData();
-
-    if (rgbc.r == 0 && rgbc.g == 0 && rgbc.b == 0 && rgbc.c == 0)
+    if (!_begun)
     {
-        return Color::Unknown;
-    }
-
-    Color color = NormalizedRgbcToColor(normalizeRawRgbc(rgbc), terrain);
-    Log.verboseln("Color: %s", toString(color));
-    return color;
-}
-
-RawRgbc ColorSensor::readRawData()
-{
-    if (!_ensureInitialized())
-    {
+        Log.fatalln("Must call begin() before %s", __FUNCTION__);
         return RawRgbc{0, 0, 0, 0};
     }
 
@@ -43,21 +30,3 @@ RawRgbc ColorSensor::readRawData()
 }
 
 
-bool ColorSensor::_ensureInitialized()
-{
-    if (_initialized)
-    {
-        return true;
-    }
-
-    Log.warningln("Attempted to read color sensor but it has not been successfully initialized");
-    Log.warningln("Attempting to initialize...");
-    _initialized = _colorSensor.begin();
-
-    if (!_initialized)
-    {
-        Log.errorln("Color sensor initialization failed");
-    }
-
-    return _initialized;
-}
