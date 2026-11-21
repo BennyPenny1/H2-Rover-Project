@@ -13,6 +13,7 @@ void MotorCoordinator::begin()
     {
         return;
     }
+    _begun = true;
     pinMode(_standbyPin, OUTPUT);
     _rightMotor.begin();
     _leftMotor.begin();
