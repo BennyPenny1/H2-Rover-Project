@@ -50,12 +50,12 @@ struct ColorMapping
  */
 static constexpr ColorMapping COLOR_MAPPINGS[] =
 {
-    {Color::Purple, 66, 95, 100},
+    {Color::Purple, 84, 102, 119},
     {Color::Red, 151, 59, 55},
-    {Color::Green, 70, 124, 57},
-    {Color::Blue, 54, 94, 115},
-    {Color::Yellow, 88, 117, 43},
-    {Color::Pink, 97, 82, 77},
+    {Color::Green, 86, 128, 72},
+    {Color::Blue, 54, 94, 125},
+    {Color::Yellow, 93, 119, 54},
+    {Color::Pink, 101, 85, 81},
     {Color::Floor, 87.54, 101.49, 67,}
 };
 
@@ -63,7 +63,7 @@ static constexpr ColorMapping COLOR_MAPPINGS[] =
 static constexpr float MAX_DISTANCE = 30;
 
 /// If c (brightness) is above this, it's floor, else black.
-static constexpr uint16_t BLACK_FLOOR_C_THRESHOLD = 110;
+static constexpr uint16_t BLACK_FLOOR_C_THRESHOLD = 150;
 
 /// If c (brightness) is above this, it's white, else floor.
 static constexpr uint16_t FLOOR_WHITE_C_THRESHOLD = 450;
