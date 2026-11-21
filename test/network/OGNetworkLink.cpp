@@ -20,7 +20,7 @@ const char* password = "83528804";
 
 
 // ---------- TCP SERVER CONFIG ----------
-IPAddress serverIP(192, 168, 0, 207);  // <-- CHANGE TO YOUR SERVER'S IP
+IPAddress serverIP(192, 168, 0, 248);  // <-- CHANGE TO YOUR SERVER'S IP
 uint16_t  serverPort = 5000;          // <-- CHANGE TO YOUR SERVER'S PORT
 
 

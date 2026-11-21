@@ -11,7 +11,7 @@ namespace TcpServer
     constexpr const char* SSID = "TP-Link_85B4";
     constexpr const char* PASSWORD = "83528804";
 
-    const IPAddress IP = IPAddress(192, 168, 0, 207);
+    const IPAddress IP = IPAddress(192, 168, 0, 248);
     constexpr uint16_t PORT = 5000;
 
     const String TEAM_ID_MSG = String(R"({"team_id": "tues_8_team_1"})");
