@@ -1,6 +1,7 @@
 ﻿#include <Arduino.h>
 
 #include "ArduinoLog.h"
+#include "Navigator.h"
 #include "../../include/motors/Motor.h"
 #include "../../include/motors/MotorControl.h"
 #include "Pins.h"
@@ -9,7 +10,7 @@ Motor rightMotor(Pins::RIGHT_MOTOR_INPUT1, Pins::RIGHT_MOTOR_INPUT2, Pins::RIGHT
 Motor leftMotor(Pins::LEFT_MOTOR_INPUT1, Pins::LEFT_MOTOR_INPUT2, Pins::LEFT_MOTOR_PWM);
 MotorControl motorControl(rightMotor, leftMotor, Pins::MOTOR_STANDBY);
 
-constexpr uint8_t ITERATIONS = 5;
+constexpr uint8_t ITERATIONS = 10;
 bool terrain = false;
 
 const uint8_t straightPwm = terrain
@@ -31,30 +32,11 @@ void loop()
 {
     motorControl.arm();
 
-    Log.infoln("Going forward");
-    for (int i = 0; i < ITERATIONS; i++)
-    {
-        motorControl.forward(straightPwm,straightPwm);
-        delay(MotorTiming::STRAIGHT_STEP_MS);
-        motorControl.stop();
-        delay(MotorTiming::SETTLE_MS);
-    }
-    delay(500);
-
-    Log.infoln("Going backward");
-    for (int i = 0; i < ITERATIONS; i++)
-    {
-        motorControl.backward(straightPwm, straightPwm);
-        delay(MotorTiming::STRAIGHT_STEP_MS);
-        motorControl.stop();
-        delay(MotorTiming::SETTLE_MS);
-    }
-    delay(500);
 
     Log.infoln("Pivoting right");
     for (int i = 0; i < ITERATIONS; i++)
     {
-        motorControl.right(turnPwm, turnPwm);
+        motorControl.right(turnPwm, turnPwm * MotorPwm::NUDGE_MULTIPLIER);
         delay(MotorTiming::PIVOT_STEP_MS);
         motorControl.stop();
         delay(MotorTiming::SETTLE_MS);
@@ -64,32 +46,13 @@ void loop()
     Log.infoln("Pivoting left");
     for (int i = 0; i < ITERATIONS; i++)
     {
-        motorControl.left(turnPwm, turnPwm);
+        motorControl.left(turnPwm, turnPwm * MotorPwm::NUDGE_MULTIPLIER);
         delay(MotorTiming::PIVOT_STEP_MS);
         motorControl.stop();
         delay(MotorTiming::SETTLE_MS);
     }
     delay(500);
 
-    Log.infoln("Nudging right");
-    for (int i = 0; i < ITERATIONS; i++)
-    {
-        motorControl.forward(straightPwm, turnPwm);
-        delay(MotorTiming::NUDGE_STEP_MS);
-        motorControl.stop();
-        delay(MotorTiming::SETTLE_MS);
-    }
-    delay(500);
-
-    Log.infoln("Nudging left");
-    for (int i = 0; i < ITERATIONS; i++)
-    {
-        motorControl.forward(turnPwm, straightPwm);
-        delay(MotorTiming::NUDGE_STEP_MS);
-        motorControl.stop();
-        delay(MotorTiming::SETTLE_MS);
-    }
-    delay(500);
 
     motorControl.disarm();
     Log.infoln("Finished");

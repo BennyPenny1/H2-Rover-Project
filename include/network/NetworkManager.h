@@ -13,7 +13,7 @@ struct NetworkConfig
 class NetworkManager
 {
 public:
-    NetworkManager(const NetworkConfig& networkConfig);
+    explicit NetworkManager(const NetworkConfig& networkConfig);
 
     bool connect(const String& handshakeMsg = "");
     void disconnect();
@@ -23,9 +23,10 @@ public:
     bool sendData(const String& data);
 
 private:
-    const NetworkConfig& _networkConfig;
+    bool connectWiFi();
+
+    NetworkConfig _networkConfig;
     WiFiClient _wifiClient;
 };
-
 
 #endif //H2_ROVER_PROJECT_NETWORKMANAGER_H

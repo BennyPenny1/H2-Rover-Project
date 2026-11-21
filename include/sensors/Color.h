@@ -51,16 +51,16 @@ static constexpr ColorMapping TERRAIN_COLOR_MAPPINGS[] =
 {
     {Color::Black, 83, 102, 77},
     {Color::White, 63, 101, 84},
-    {Color::Purple, 73, 90, 109},
+    {Color::Purple, 63, 95, 84},
     {Color::Red, 151, 59, 55},
-    {Color::Green, 70, 131, 53},
-    {Color::Yellow, 91, 117, 42},
-    {Color::Pink, 114, 75, 72},
+    {Color::Green, 70, 119, 58},
+    {Color::Yellow, 88, 114, 44},
+    {Color::Pink, 93, 82, 75},
     {Color::Floor, 82, 102.49, 71,}
 };
 
 static constexpr float MAX_DISTANCE = 30; // max distance from reference before declaring color as unknown
-static constexpr uint16_t BLACK_FLOOR_C_THRESHOLD = 160; // if c is more than this, we consider it floor, else black
+static constexpr uint16_t BLACK_FLOOR_C_THRESHOLD = 110; // if c is more than this, we consider it floor, else black
 static constexpr uint16_t FLOOR_WHITE_C_THRESHOLD = 450;
 
 

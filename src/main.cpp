@@ -30,7 +30,7 @@ NetworkManager networkManager(NetworkConfig{
 void setup()
 {
     Serial.begin(9600);
-    Log.begin(LOG_LEVEL_VERBOSE, &Serial);
+    Log.begin(LOG_LEVEL_INFO, &Serial);
 
     temperatureSensor.begin();
     if (!colorSensor.begin())
@@ -51,7 +51,7 @@ void loop()
     navigator.travelLine(Color::Green, Color::Yellow, Color::Purple, Color::Blue);
 
     motorControl.forward(MotorPwm::STRAIGHT_PWM, MotorPwm::STRAIGHT_PWM);
-    delay(250);
+    delay(MotorTiming::FIRST_CHECKPOINT_TURN_MS);
 
     Log.infoln("Turning");
     navigator.turnUntil(Color::Black, false);
@@ -60,8 +60,9 @@ void loop()
     navigator.travelLine(Color::Black, Color::Blue);
 
     Log.infoln("Travelling terrain segment");
+
     navigator.setDriveMode(DriveMode::Terrain);
-    navigator.travelLine(Color::Floor, Color::Black, Color::Blue);
+    navigator.straightUntil(Color::White);
 
     Log.infoln("Finished Course");
 

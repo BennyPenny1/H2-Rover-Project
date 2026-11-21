@@ -6,7 +6,7 @@
 
 namespace Pins
 {
-    constexpr pin_size_t TURBIDITY_SENSOR = 12;
+    constexpr pin_size_t TURBIDITY_SENSOR = A1;
     constexpr pin_size_t TEMPERATURE_SENSOR = 2;
 
     constexpr pin_size_t RIGHT_MOTOR_INPUT1 = 7;

@@ -59,7 +59,6 @@ void Navigator::travelLine(Color right, Color left, Color destination)
 
     RecoveryState recoveryState;
     Color currentColor = Color::Unknown;
-    Color previousColor = Color::Unknown;
 
     while (!reachedDestination)
     {
@@ -73,30 +72,15 @@ void Navigator::travelLine(Color right, Color left, Color destination)
         }
         else if (currentColor == right || currentColor == left)
         {
-            bool crossedBoundary = previousColor != Color::Unknown
-                && currentColor != previousColor;
-
-            bool turnRight = currentColor == left;
-
-            if (crossedBoundary)
-            {
-                Log.traceln("On the boundary, going forward");
-                _straight(true);
-            }
-            else
-            {
-                Log.traceln("Nudging %s", turnRight ? "right" : "left");
-                _nudge(turnRight);
-            }
-
-            previousColor = currentColor;
+            const bool turnRight = currentColor == left;
+            Log.traceln("Arcing %s", turnRight ? "right" : "left");
+            _arc(turnRight);
             _onLine(recoveryState, turnRight ? TurnDirection::Right : TurnDirection::Left);
         }
         else
         {
             Log.traceln("Making recovery adjustment");
             _makeRecoveryAdjustment(recoveryState);
-            previousColor = Color::Unknown;
         }
 
         Log.traceln("---------end of iteration-----------");
@@ -163,16 +147,42 @@ void Navigator::turnUntil(Color destination, bool turnRight)
     }
 }
 
+void Navigator::straightUntil(Color destination)
+{
+    bool reachedDestination = false;
+
+    Color currentColor = Color::Unknown;
+
+    while (!reachedDestination) // turn left incrementally until find desired line
+    {
+        Log.traceln("---------start of iteration-----------");
+
+        currentColor = _readColor();
+
+        if (currentColor == destination)
+        {
+            Log.traceln("Reached Destination");
+            reachedDestination = true;
+        }
+        else // need to go forward more
+        {
+            _straight();
+            delay(MotorTiming::STRAIGHT_STEP_MS);
+        }
+        Log.traceln("---------end of iteration-----------");
+    }
+}
+
 void Navigator::_onLine(RecoveryState& recoveryState, TurnDirection turnDirection)
 {
     if (turnDirection != TurnDirection::Straight)
     {
         recoveryState.sweepRight = turnDirection == TurnDirection::Right; // color indicates which side we're on
     }
-    else if (recoveryState.sweepStepsTaken > 0) // assume we overcorrect
-    {
-        recoveryState.sweepRight = !recoveryState.sweepRight;
-    }
+    //else if (recoveryState.sweepStepsTaken > 0) // assume we overcorrect
+    //{
+    //    recoveryState.sweepRight = !recoveryState.sweepRight;
+    //}
 
     recoveryState.isLost = false;
     recoveryState.sweepLimit = defaultSweepLimit;
@@ -239,11 +249,11 @@ void Navigator::_nudge(bool turnRight)
 
     if (turnRight)
     {
-        _motorControl.right(pwm, pwm * NUDGE_MULTIPLIER);
+        _motorControl.right(pwm, pwm * MotorPwm::NUDGE_MULTIPLIER);
     }
     else
     {
-        _motorControl.left(pwm, pwm * NUDGE_MULTIPLIER);
+        _motorControl.left(pwm, pwm * MotorPwm::NUDGE_MULTIPLIER);
     }
 
     delay(MotorTiming::NUDGE_STEP_MS);
@@ -274,8 +284,34 @@ void Navigator::_pivot(bool turnRight)
 
     delay(MotorTiming::PIVOT_STEP_MS);
 }
+void Navigator::_arc(bool turnRight)
+{
+    uint8_t outerPwm;
+    switch (_driveMode)
+    {
+    case DriveMode::Terrain:
+        outerPwm = MotorPwm::STRAIGHT_PWM * MotorPwm::STRAIGHT_OBSTACLE_MULTIPLIER;
+        break;
+    default:
+        outerPwm = MotorPwm::STRAIGHT_PWM;
+        break;
+    }
 
-void Navigator::_straight(bool creep)
+    const uint8_t innerPwm = outerPwm * MotorPwm::ARC_INNER_MULTIPLIER;
+
+    if (turnRight)
+    {
+        _motorControl.forward(innerPwm, outerPwm);
+    }
+    else
+    {
+        _motorControl.forward(outerPwm, innerPwm);
+    }
+
+    delay(MotorTiming::ARC_STEP_MS);
+}
+
+void Navigator::_straight()
 {
     uint8_t forwardPwm;
     switch (_driveMode)
@@ -289,7 +325,13 @@ void Navigator::_straight(bool creep)
     }
 
     _motorControl.forward(forwardPwm, forwardPwm);
-    delay(creep ? MotorTiming::CREEP_STEP_MS : MotorTiming::STRAIGHT_STEP_MS);
+
+    if (_driveMode == DriveMode::Terrain)
+    {
+        return;
+    }
+
+    delay(MotorTiming::STRAIGHT_STEP_MS);
 }
 
 Color Navigator::_readColor()

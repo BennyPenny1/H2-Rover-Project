@@ -20,10 +20,28 @@ void setup() {
 }
 
 void loop() {
+    //Log.infoln("Travelling first segment");
+    //navigator.travelLine(Color::Green, Color::Yellow, Color::Purple, Color::Blue);
+    //
+    //motorControl.forward(MotorPwm::STRAIGHT_PWM, MotorPwm::STRAIGHT_PWM);
+    //delay(MotorTiming::FIRST_CHECKPOINT_TURN_MS);
+    //
+    //Log.infoln("Turning");
+    //navigator.turnUntil(Color::Pink, true);
+    //
+    ////Log.infoln("Travelling second segment");
+    ////navigator.travelLine(Color::Black, Color::Blue);
+    //
+    Log.infoln("Travelling second segment");
     navigator.travelLine(Color::Green, Color::Pink, Color::Blue);
-    Log.infoln("Reached destination");
-    while (true)
-    {
-        delay(500);
-    }
+
+    //Log.infoln("Travelling terrain segment");
+    //
+    //navigator.setDriveMode(DriveMode::Terrain);
+    //navigator.straightUntil(Color::White);
+
+    Log.infoln("Finished");
+
+    motorControl.stop();
+    motorControl.disarm();
 }
