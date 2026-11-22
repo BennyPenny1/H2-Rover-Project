@@ -9,18 +9,15 @@
  */
 namespace MotorPwm
 {
-    constexpr uint8_t STRAIGHT = 105; ///< Pwm for driving straight
+    constexpr uint8_t STRAIGHT = 95; ///< Pwm for driving straight
     constexpr uint8_t CURVE_OUTER = 105; ///< Pwm for the outside motor of a curve adjustment
     constexpr uint8_t CURVE_INNER = 75; ///< Pwm for the inside motor of a curve adjustment
     constexpr uint8_t SOFT_PIVOT_FORWARD = 155; ///< Pwm for the motor driving forwards durning a soft pivot
     constexpr uint8_t SOFT_PIVOT_BACKWARD = 100; ///< Pwm for the motor driving backwards during a soft pivot
     constexpr uint8_t PIVOT_PWM = 155; ///< Pwm for a pivot
 
-    constexpr float STRAIGHT_TERRAIN_MULTIPLIER = 2; ///< Multiplier of the straight pwm when going over the terrain
+    constexpr float STRAIGHT_TERRAIN = 215; ///< Multiplier of the straight pwm when going over the terrain
 }
-
-static_assert(MotorPwm::STRAIGHT * MotorPwm::STRAIGHT_TERRAIN_MULTIPLIER <= 255,
-              "Terrain straight PWM exceeds 255");
 
 /**
  * @brief Motor timing constants for lengths of the types of turns that the navigator uses
@@ -30,14 +27,14 @@ namespace MotorTiming
     constexpr uint16_t STRAIGHT_MS = 100; ///< How long the motor will drive straight for
     constexpr uint16_t STRAIGHT_TERRAIN_MS = 500;
     constexpr uint16_t CURVE_MS = 100; ///< How long the motor curves for
-    constexpr uint16_t SOFT_PIVOT_MS = 100; ///< How long the motor soft pivots for
+    constexpr uint16_t SOFT_PIVOT_MS = 115; ///< How long the motor soft pivots for
     constexpr uint16_t PIVOT_MS = 125; ///< How long the rover pivots for
-    constexpr uint16_t SETTLE_MS = ColorSensor::INTEGRATION_TIME_MS * 2; ///< Time between steps
+    constexpr uint16_t SETTLE_MS = ColorSensor::INTEGRATION_TIME_MS * 1.5; ///< Time between steps
 
     /// How long to drive straight after hitting the first checkpoint when turning towards the medium or hard path
     constexpr  uint16_t FIRST_CHECKPOINT_TURN_MS = 350;
     /// How long to drive straight after hitting the first checkpoint when going straight towards the easy path
-    constexpr  uint16_t FIRST_CHECKPOINT_STRAIGHT_MS = 350; ///<
+    constexpr  uint16_t FIRST_CHECKPOINT_STRAIGHT_MS = 350;
 }
 
 

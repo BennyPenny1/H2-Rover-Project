@@ -41,7 +41,6 @@ private:
     void _drive(uint8_t input1_state, uint8_t input2_state, uint8_t speed);
 
     pin_size_t _input1Pin, _input2Pin, _pwmPin;
-    bool _begun = false;
 };
 
 #endif //H2_ROVER_PROJECT_MOTOR_H

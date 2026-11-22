@@ -10,7 +10,7 @@ constexpr int READING_INTERVAL_MS = 300;
 void setup()
 {
     Serial.begin(9600);
-    Log.begin(LOG_LEVEL_VERBOSE, &Serial);
+    Log.begin(LOG_LEVEL_INFO, &Serial);
 
     if (!colorSensor.begin())
     {
@@ -20,6 +20,7 @@ void setup()
 
 void loop()
 {
-    colorSensor.readColor(true);
+    Color color = normalizedRgbcToColor(normalizeRawRgbc(colorSensor.getReading()));
+    Log.infoln("Color: %s", toString(color));
     delay(READING_INTERVAL_MS);
 }

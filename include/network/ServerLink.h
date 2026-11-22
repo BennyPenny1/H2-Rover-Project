@@ -2,13 +2,15 @@
 #define H2_ROVER_PROJECT_NETWORKMANAGER_H
 #include <WiFiS3.h>
 
+#include "Telemetry.h"
+
 /**
  * A connection to the server
  */
-class TcpServerLink
+class ServerLink
 {
 public:
-    TcpServerLink();
+    ServerLink(const ServerEndpoint& serverEndpoint);
 
     /**
      * @brief Attempts to establish a connection with the server
@@ -42,13 +44,10 @@ public:
     bool sendData(const String& data);
 
 private:
-    bool _connectWiFi();
+    static constexpr uint32_t CONNECTION_RETRY_DELAY_MS = 5000;
 
-    static constexpr uint32_t CONNECTION_RETRY_MS = 5000;
-    static constexpr uint32_t WIFI_TIMEOUT_MS = 15000;
-    static constexpr uint32_t WIFI_POLL_MS = 250;
-
-    WiFiClient _wifiClient;
+    WiFiClient _remoteClient;
+    const ServerEndpoint& _serverEndpoint;
 };
 
 #endif //H2_ROVER_PROJECT_NETWORKMANAGER_H

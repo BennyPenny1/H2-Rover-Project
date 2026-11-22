@@ -9,18 +9,19 @@
 #include "sensors/Button.h"
 #include "Navigator.h"
 #include "sensors/TurbiditySensor.h"
-#include "network/TcpServer.h"
-#include "network/TcpServerLink.h"
+#include "network/ServerLink.h"
+#include "network/Telemetry.h"
+#include "PathPlan.h"
 
 TemperatureSensor temperatureSensor(Pins::TEMPERATURE_SENSOR);
 TurbiditySensor turbiditySensor(Pins::TURBIDITY_SENSOR);
 ColorSensor colorSensor;
 Motor rightMotor(Pins::RIGHT_MOTOR_INPUT1, Pins::RIGHT_MOTOR_INPUT2, Pins::RIGHT_MOTOR_PWM);
 Motor leftMotor(Pins::LEFT_MOTOR_INPUT1, Pins::LEFT_MOTOR_INPUT2, Pins::LEFT_MOTOR_PWM);
-MotorCoordinator motorControl(rightMotor, leftMotor, Pins::MOTOR_STANDBY);
+MotorCoordinator motorCoordinator(rightMotor, leftMotor, Pins::MOTOR_STANDBY);
 Button button(Pins::SECOND_PHASE_BUTTON);
-Navigator navigator(motorControl, colorSensor);
-TcpServerLink tcpServerLink;
+Navigator navigator(motorCoordinator, colorSensor);
+ServerLink serverLink(Telemetry::ENDPOINT);
 
 void setup()
 {
@@ -32,73 +33,143 @@ void setup()
     {
         Log.errorln("Color Sensor initialization failed");
     }
-    motorControl.begin();
+    motorCoordinator.begin();
     button.begin();
-
-    tcpServerLink.connect();
 }
 
 void loop()
 {
-    motorControl.arm();
-
-    Log.infoln("Travelling first segment");
-    navigator.travelLine(Color::Green, Color::Yellow, Color::Purple, Color::Blue);
-
-    motorControl.forward(MotorPwm::STRAIGHT, MotorPwm::STRAIGHT);
-    delay(MotorTiming::FIRST_CHECKPOINT_TURN_MS);
-
-    Log.infoln("Turning");
-    navigator.turnUntil(Color::Black, false);
-
-    Log.infoln("Travelling second segment");
-    navigator.travelLine(Color::Black, Color::Blue);
-
-    Log.infoln("Travelling terrain segment");
-
-    navigator.setTerrainMode(true);
-    navigator.straightUntil(Color::White);
-
-    Log.infoln("Finished Course");
-
-    motorControl.stop();
-    motorControl.disarm();
-
-    Log.infoln("Waiting to start Phase 2");
-
-    while (!button.isPressed())
+    for (const PathPlan::Plan plan : PathPlan::Plans)
     {
-        delay(500);
+        Log.infoln("Press button to begin attempt. Path: %s, skipping data transmission: %t",
+                   PathPlan::toString(plan.difficulty), plan.skipDataTransmission);
+
+        while (button.getState() == ButtonState::None)
+        {
+            delay(Button::POLL_MS);
+        }
+
+        navigator.setTerrainMode(false);
+        motorCoordinator.arm();
+
+        Log.infoln("Travelling first segment");
+        navigator.travelLine(Color::Green, Color::Yellow, Color::Purple, Color::Blue);
+
+        Log.infoln("Reached first checkpoint");
+
+        switch (plan.difficulty)
+        {
+        case PathPlan::Difficulty::Easy:
+            motorCoordinator.forward(MotorPwm::STRAIGHT, MotorPwm::STRAIGHT);
+            delay(MotorTiming::FIRST_CHECKPOINT_STRAIGHT_MS);
+            break;
+        case PathPlan::Difficulty::Medium:
+            navigator.turnUntil(Color::Pink, true);
+            delay(MotorTiming::FIRST_CHECKPOINT_TURN_MS);
+            break;
+        case PathPlan::Difficulty::Hard:
+            navigator.turnUntil(Color::Black, false);
+            delay(MotorTiming::FIRST_CHECKPOINT_TURN_MS);
+            break;
+        }
+
+        bool completedCourse = false;
+
+        while (!completedCourse)
+        {
+            navigator.setTerrainMode(false);
+
+            Log.infoln("Travelling second segment");
+            switch (plan.difficulty)
+            {
+            case PathPlan::Difficulty::Easy:
+                navigator.travelLine(Color::Green, Color::Yellow, Color::Purple, Color::Blue);
+                break;
+            case PathPlan::Difficulty::Medium:
+                navigator.travelLine(Color::Green, Color::Pink, Color::Blue);
+                break;
+            case PathPlan::Difficulty::Hard:
+                navigator.travelLine(Color::Black, Color::Blue);
+                break;
+            }
+
+            Log.infoln("Travelling terrain segment");
+            navigator.setTerrainMode(true);
+            navigator.straightUntil(Color::White);
+
+            Log.infoln("Finished Course");
+
+            motorCoordinator.stop();
+
+            Log.infoln("Hold button to start data transmission phase, or tap to retry second segment");
+
+            ButtonState state = ButtonState::None;
+
+            while (state == ButtonState::None)
+            {
+                state = button.getState();
+            }
+
+            if (state == ButtonState::Held)
+            {
+                completedCourse = true;
+            }
+
+            if (!completedCourse)
+            {
+                Log.infoln("Retrying second segment");
+            }
+        }
+
+        motorCoordinator.disarm();
+
+        if (plan.skipDataTransmission)
+        {
+            Log.infoln("Skipping data transmission");
+            continue;
+        }
+
+        while (true)
+        {
+            bool stopTakingSamples = false;
+            uint32_t start = millis();
+            while (millis() - start < Telemetry::MESSAGE_INTERVAL_MS)
+            {
+                if (button.getState() != ButtonState::None)
+                {
+                    stopTakingSamples = true;
+                    break;
+                }
+                delay(Button::POLL_MS);
+            }
+
+            if (stopTakingSamples)
+            {
+                break;
+            }
+
+            Log.traceln("Taking sample");
+
+            serverLink.ensureConnected(Telemetry::TEAM_ID_MSG);
+
+            const float temperature = temperatureSensor.getTemperatureReading();
+            const float humidity = temperatureSensor.getHumidityReading();
+            const float turbidity = turbiditySensor.getReading();
+
+            if (serverLink.sendData(Telemetry::serializeMeasurements(temperature, humidity, turbidity)))
+            {
+                Log.infoln("Measurements successfully sent.");
+            }
+            else
+            {
+                Log.errorln("Measurements failed to send");
+            }
+        }
     }
-    Log.infoln("Beginning Phase 2");
 
-    uint8_t sampleNumber = 1;
-
+    Log.infoln("All path attempts finished!!");
     while (true)
     {
-        Log.infoln("Sample number: %d. Waiting to start.", sampleNumber);
-
-        while (!button.isPressed())
-        {
-            delay(500);
-        }
-        Log.infoln("Taking sample");
-        delay(TcpServer::MESSAGE_INTERVAL_MS);
-
-        float temperature = temperatureSensor.getTemperatureReading();
-        float humidity = temperatureSensor.getHumidityReading();
-        float turbidity = turbiditySensor.getReading();
-
-        tcpServerLink.ensureConnected(TcpServer::TEAM_ID_MSG);
-
-        if (tcpServerLink.sendData(TcpServer::serializeMeasurements(temperature, humidity, turbidity)))
-        {
-            Log.infoln("Measurements successfully sent.");
-            sampleNumber++;
-        }
-        else
-        {
-            Log.errorln("Measurements failed to send");
-        }
+        delay(500);
     }
 }

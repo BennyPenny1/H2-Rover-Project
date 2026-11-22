@@ -15,8 +15,8 @@ void setup() {
 }
 
 void loop() {
-    humidity = temperatureSensor.readHumidity();
-    temperature = temperatureSensor.readTemperature();
+    humidity = temperatureSensor.getHumidityReading();
+    temperature = temperatureSensor.getTemperatureReading();
     delay(3000);
     Log.traceln("-----------------------");
 }

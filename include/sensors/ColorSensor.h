@@ -26,7 +26,6 @@ public:
 
 private:
     Adafruit_TCS34725 _colorSensor;
-    bool _begun = false;
 };
 
 

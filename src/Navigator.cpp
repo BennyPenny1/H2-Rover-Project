@@ -178,10 +178,6 @@ void Navigator::_onLine(RecoveryState& recoveryState, TurnDirection turnDirectio
     {
         recoveryState.sweepRight = turnDirection == TurnDirection::Right; // color indicates which side we're on
     }
-    //else if (recoveryState.sweepStepsTaken > 0) // assume we overcorrect
-    //{
-    //    recoveryState.sweepRight = !recoveryState.sweepRight;
-    //}
 
     recoveryState.isLost = false;
     recoveryState.sweepLimit = defaultSweepLimit;
@@ -279,8 +275,8 @@ void Navigator::_curve(bool turnRight)
 
 void Navigator::_straight()
 {
-    uint8_t forwardPwm = _isTerrainMode ? MotorPwm::STRAIGHT * MotorPwm::STRAIGHT_TERRAIN_MULTIPLIER : MotorPwm::STRAIGHT;
-    uint16_t delayMs = _isTerrainMode ? MotorPwm::STRAIGHT * MotorPwm::STRAIGHT_TERRAIN_MULTIPLIER : MotorPwm::STRAIGHT;
+    uint8_t forwardPwm = _isTerrainMode ? MotorPwm::STRAIGHT_TERRAIN : MotorPwm::STRAIGHT;
+    uint16_t delayMs = _isTerrainMode ? MotorTiming::STRAIGHT_TERRAIN_MS : MotorPwm::STRAIGHT;
 
     _motorControl.forward(forwardPwm, forwardPwm);
 

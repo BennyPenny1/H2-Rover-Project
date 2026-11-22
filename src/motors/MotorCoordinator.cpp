@@ -9,11 +9,6 @@ MotorCoordinator::MotorCoordinator(Motor& right, Motor& left, uint8_t standbyPin
 
 void MotorCoordinator::begin()
 {
-    if (_begun)
-    {
-        return;
-    }
-    _begun = true;
     pinMode(_standbyPin, OUTPUT);
     _rightMotor.begin();
     _leftMotor.begin();
@@ -22,77 +17,41 @@ void MotorCoordinator::begin()
 
 void MotorCoordinator::forward(uint8_t rightPwm, uint8_t leftPwm)
 {
-    if (!_begun)
-    {
-        Log.fatalln("Must call begin() before %s", __FUNCTION__);
-        return;
-    }
     _rightMotor.forward(rightPwm);
     _leftMotor.forward(leftPwm);
 }
 
 void MotorCoordinator::right(uint8_t forwardPwm, uint8_t backwardPwm)
 {
-    if (!_begun)
-    {
-        Log.fatalln("Must call begin() before %s", __FUNCTION__);
-        return;
-    }
     _rightMotor.backward(backwardPwm);
     _leftMotor.forward(forwardPwm);
 }
 
 void MotorCoordinator::left(uint8_t forwardPwm, uint8_t backwardPwm)
 {
-    if (!_begun)
-    {
-        Log.fatalln("Must call begin() before %s", __FUNCTION__);
-        return;
-    }
     _leftMotor.backward(backwardPwm);
     _rightMotor.forward(forwardPwm);
 }
 
 void MotorCoordinator::stop()
 {
-    if (!_begun)
-    {
-        Log.fatalln("Must call begin() before %s", __FUNCTION__);
-        return;
-    }
     _rightMotor.stop();
     _leftMotor.stop();
 }
 
 void MotorCoordinator::backward(uint8_t rightPwm, uint8_t leftPwm)
 {
-    if (!_begun)
-    {
-        Log.fatalln("Must call begin() before %s", __FUNCTION__);
-        return;
-    }
     _rightMotor.backward(rightPwm);
     _leftMotor.backward(leftPwm);
 }
 
 bool MotorCoordinator::isArmed() const
 {
-    if (!_begun)
-    {
-        Log.fatalln("Must call begin() before %s", __FUNCTION__);
-        return false;
-    }
     return _isArmed;
 }
 
 void MotorCoordinator::arm()
 {
-    if (!_begun)
-    {
-        Log.fatalln("Must call begin() before %s", __FUNCTION__);
-        return;
-    }
-
     if (_isArmed)
     {
         return;
@@ -104,12 +63,6 @@ void MotorCoordinator::arm()
 
 void MotorCoordinator::disarm()
 {
-    if (!_begun)
-    {
-        Log.fatalln("Must call begin() before %s", __FUNCTION__);
-        return;
-    }
-
     if (!_isArmed)
     {
         return;

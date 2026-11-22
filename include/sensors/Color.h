@@ -13,7 +13,7 @@ enum class Color
     Blue,
     Yellow,
     Pink,
-    Floor,
+    Brown,
     Unknown,
 };
 
@@ -46,24 +46,25 @@ struct ColorMapping
 };
 
 /**
- * @brief List of all color mappings
+ * @brief List of all RGB color mappings
+ *
+ * Explicitly excludes white, black, and brown as those are decided via brightness
  */
 static constexpr ColorMapping COLOR_MAPPINGS[] =
 {
-    {Color::Purple, 84, 102, 119},
+    {Color::Purple, 62, 97, 89},
     {Color::Red, 151, 59, 55},
-    {Color::Green, 86, 128, 72},
-    {Color::Blue, 54, 94, 125},
-    {Color::Yellow, 93, 119, 54},
-    {Color::Pink, 101, 85, 81},
-    {Color::Floor, 87.54, 101.49, 67,}
+    {Color::Green, 67, 119, 56},
+    {Color::Blue, 42, 88, 117},
+    {Color::Yellow, 85, 112, 47},
+    {Color::Pink, 93, 82, 77},
 };
 
 /// Max distance from reference before declaring color as unknown.
 static constexpr float MAX_DISTANCE = 30;
 
 /// If c (brightness) is above this, it's floor, else black.
-static constexpr uint16_t BLACK_FLOOR_C_THRESHOLD = 150;
+static constexpr uint16_t BLACK_FLOOR_C_THRESHOLD = 60;
 
 /// If c (brightness) is above this, it's white, else floor.
 static constexpr uint16_t FLOOR_WHITE_C_THRESHOLD = 450;
@@ -104,7 +105,7 @@ inline static Color normalizedRgbcToColor(const NormalizedRgbc& normalizedRgbc)
     {
         if (colorMapping.color == Color::Black
             || colorMapping.color == Color::White
-            || colorMapping.color == Color::Floor)
+            || colorMapping.color == Color::Brown)
         {
             continue;
         }
@@ -132,7 +133,7 @@ inline static Color normalizedRgbcToColor(const NormalizedRgbc& normalizedRgbc)
     }
     if (normalizedRgbc.c < FLOOR_WHITE_C_THRESHOLD)
     {
-        return Color::Floor;
+        return Color::Brown;
     }
     return Color::White;
 }
@@ -152,9 +153,12 @@ inline const char* toString(Color color)
     case Color::Blue: return "BLUE";
     case Color::Yellow: return "YELLOW";
     case Color::Pink: return "PINK";
-    case Color::Floor: return "FLOOR";
-    default: return "UNKNOWN";
+    case Color::Brown: return "BROWN";
+    case Color::Unknown: return "UNKNOWN";
     }
+
+    Log.errorln("New value has been added to Color enum, it must be added to toString()'s switch");
+    return "UNKNOWN";
 }
 
 

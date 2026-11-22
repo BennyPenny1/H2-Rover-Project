@@ -16,13 +16,6 @@ void setup()
 
 void loop()
 {
-    delay(500);
-    if (!button.isPressed())
-    {
-        Log.traceln("Button wasn't pressed");
-    }
-    else
-    {
-        Log.traceln("Button was pressed");
-    }
+    ButtonState buttonState = button.getState();
+    Log.infoln("Button State: %s", toString(buttonState));
 }

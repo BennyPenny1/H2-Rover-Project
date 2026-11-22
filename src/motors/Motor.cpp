@@ -9,11 +9,6 @@ Motor::Motor(pin_size_t input1Pin, pin_size_t input2Pin, pin_size_t pwmPin)
 
 void Motor::begin()
 {
-    if (_begun)
-    {
-        return;
-    }
-    _begun = true;
     pinMode(_input1Pin, OUTPUT);
     pinMode(_input2Pin, OUTPUT);
     pinMode(_pwmPin, OUTPUT);
@@ -36,11 +31,6 @@ void Motor::stop()
 
 void Motor::_drive(uint8_t input1_state, uint8_t input2_state, uint8_t speed)
 {
-    if (!_begun)
-    {
-        Log.fatalln("Must call begin() before %s", __FUNCTION__);
-        return;
-    }
     digitalWrite(_input1Pin, input1_state);
     digitalWrite(_input2Pin, input2_state);
     analogWrite(_pwmPin, speed);

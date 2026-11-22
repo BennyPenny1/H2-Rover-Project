@@ -28,7 +28,6 @@ public:
 
 private:
     DHT _tempSensor;
-    bool _begun = false;
 };
 
 

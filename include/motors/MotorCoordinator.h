@@ -75,7 +75,6 @@ private:
     Motor &_rightMotor, _leftMotor;
     pin_size_t _standbyPin;
     bool _isArmed = false;
-    bool _begun = false;
 };
 
 
