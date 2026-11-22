@@ -58,7 +58,7 @@ void Navigator::travelLine(Color right, Color left, Color destination)
     bool reachedDestination = false;
 
     RecoveryState recoveryState;
-    Color currentColor = Color::Unknown;
+    Color currentColor;
 
     while (!reachedDestination)
     {
@@ -92,7 +92,7 @@ void Navigator::travelLine(Color line, Color destination)
     bool reachedDestination = false;
 
     RecoveryState recoveryState;
-    Color currentColor = Color::Unknown;
+    Color currentColor;
 
     while (!reachedDestination)
     {
@@ -125,7 +125,7 @@ void Navigator::turnUntil(Color destination, bool turnRight)
 {
     bool reachedDestination = false;
 
-    Color currentColor = Color::Unknown;
+    Color currentColor;
 
     while (!reachedDestination) // turn left incrementally until find desired line
     {
@@ -151,7 +151,7 @@ void Navigator::straightUntil(Color destination)
 {
     bool reachedDestination = false;
 
-    Color currentColor = Color::Unknown;
+    Color currentColor;
 
     while (!reachedDestination) // turn left incrementally until find desired line
     {
@@ -203,8 +203,8 @@ void Navigator::_makeRecoveryAdjustment(RecoveryState& recoveryState)
         Log.traceln("Determined Rover is lost. Sweep Direction: %s", recoveryState.sweepRight ? "right" : "left");
     }
     else if (recoveryState.sweepStepsTaken >= recoveryState.sweepLimit)
-    // sweep in current direction failed, go other way
     {
+        // sweep in current direction failed, go other way
         recoveryState.sweepRight = !recoveryState.sweepRight;
         recoveryState.sweepLimit += defaultSweepLimit;
         recoveryState.sweepStepsTaken = 0;

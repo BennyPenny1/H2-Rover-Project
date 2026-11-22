@@ -7,7 +7,7 @@ ColorSensor colorSensor;
 Color color = Color::Unknown;
 
 constexpr int NUM_READINGS = 20;
-constexpr int READING_INTERVAL_MS = 300;
+constexpr int READING_INTERVAL_MS = ColorSensor::INTEGRATION_TIME_MS * 2;
 
 void setup()
 {
@@ -55,5 +55,6 @@ void loop()
     NormalizedRgbc normalized = normalizeRawRgbc(average);
     Log.infoln("Normalized Averages out of %d readings:", NUM_READINGS);
     Log.infoln("r: %F, g: %F, b: %F", normalized.r, normalized.g, normalized.b);
+
 
 }
