@@ -1,9 +1,12 @@
 ﻿#ifndef H2_ROVER_PROJECT_PINS_H
 #define H2_ROVER_PROJECT_PINS_H
 
-#include <cstdint>
+#include <bsp_pin_cfg.h>
 #include <api/Common.h>
 
+/**
+ * @brief Pin assignments for every device
+ */
 namespace Pins
 {
     constexpr pin_size_t TURBIDITY_SENSOR = A1;
@@ -19,7 +22,7 @@ namespace Pins
 
     constexpr pin_size_t MOTOR_STANDBY = 6;
 
-    constexpr pin_size_t SECOND_PHASE_BUTTON = 12;
+    constexpr pin_size_t BUTTON = 12;
 }
 
 #endif //H2_ROVER_PROJECT_PINS_H

@@ -9,8 +9,8 @@
 #include "sensors/Button.h"
 #include "Navigator.h"
 #include "sensors/TurbiditySensor.h"
-#include "network/ServerLink.h"
-#include "network/Telemetry.h"
+#include "telemetry/ServerLink.h"
+#include "telemetry/Telemetry.h"
 #include "PathPlan.h"
 
 TemperatureSensor temperatureSensor(Pins::TEMPERATURE_SENSOR);
@@ -19,9 +19,10 @@ ColorSensor colorSensor;
 Motor rightMotor(Pins::RIGHT_MOTOR_INPUT1, Pins::RIGHT_MOTOR_INPUT2, Pins::RIGHT_MOTOR_PWM);
 Motor leftMotor(Pins::LEFT_MOTOR_INPUT1, Pins::LEFT_MOTOR_INPUT2, Pins::LEFT_MOTOR_PWM);
 MotorCoordinator motorCoordinator(rightMotor, leftMotor, Pins::MOTOR_STANDBY);
-Button button(Pins::SECOND_PHASE_BUTTON);
+Button button(Pins::BUTTON);
 Navigator navigator(motorCoordinator, colorSensor);
 ServerLink serverLink(Telemetry::ENDPOINT);
+
 
 void setup()
 {
@@ -39,10 +40,9 @@ void setup()
 
 void loop()
 {
-    for (const PathPlan::Plan plan : PathPlan::Plans)
+    for (const PathPlan::Difficulty difficulty : PathPlan::Plan)
     {
-        Log.infoln("Press button to begin attempt. Path: %s, skipping data transmission: %t",
-                   PathPlan::toString(plan.difficulty), plan.skipDataTransmission);
+        Log.infoln("Press button to begin attempt. Path: %s", PathPlan::toString(difficulty));
 
         while (button.getState() == ButtonState::None)
         {
@@ -56,31 +56,29 @@ void loop()
         navigator.travelLine(Color::Green, Color::Yellow, Color::Purple, Color::Blue);
 
         Log.infoln("Reached first checkpoint");
+        motorCoordinator.drive(MotorPwm::STRAIGHT, MotorPwm::STRAIGHT, MotorTiming::FIRST_CHECKPOINT_STRAIGHT_MS);
 
-        switch (plan.difficulty)
+        switch (difficulty)
         {
         case PathPlan::Difficulty::Easy:
-            motorCoordinator.forward(MotorPwm::STRAIGHT, MotorPwm::STRAIGHT);
-            delay(MotorTiming::FIRST_CHECKPOINT_STRAIGHT_MS);
             break;
         case PathPlan::Difficulty::Medium:
             navigator.turnUntil(Color::Pink, true);
-            delay(MotorTiming::FIRST_CHECKPOINT_TURN_MS);
             break;
         case PathPlan::Difficulty::Hard:
+            motorCoordinator.drive(MotorPwm::STRAIGHT, MotorPwm::STRAIGHT, MotorTiming::FIRST_CHECKPOINT_STRAIGHT_MS);
             navigator.turnUntil(Color::Black, false);
-            delay(MotorTiming::FIRST_CHECKPOINT_TURN_MS);
             break;
         }
 
-        bool completedCourse = false;
+        bool skippingDataTransmission = false;
 
-        while (!completedCourse)
+        while (true)
         {
             navigator.setTerrainMode(false);
 
             Log.infoln("Travelling second segment");
-            switch (plan.difficulty)
+            switch (difficulty)
             {
             case PathPlan::Difficulty::Easy:
                 navigator.travelLine(Color::Green, Color::Yellow, Color::Purple, Color::Blue);
@@ -100,32 +98,39 @@ void loop()
             Log.infoln("Finished Course");
 
             motorCoordinator.stop();
+            motorCoordinator.disarm();
 
-            Log.infoln("Hold button to start data transmission phase, or tap to retry second segment");
+            Log.infoln("\nTap to retry second segment\n"
+                "Double tap to start data transmission phase\n"
+                "Hold to skip data transmission phase and start your next run");
 
-            ButtonState state = ButtonState::None;
+            ButtonState state = button.waitForState();
 
-            while (state == ButtonState::None)
+            if (state == ButtonState::SingleTapped)
             {
-                state = button.getState();
+                Log.infoln("Retrying second segment");
+                motorCoordinator.arm();
+                continue;
+            }
+
+            Log.infoln("Finished second segment");
+
+            if (state == ButtonState::DoubleTapped)
+            {
+                Log.infoln("beginning data transmission");
+                break;
             }
 
             if (state == ButtonState::Held)
             {
-                completedCourse = true;
-            }
-
-            if (!completedCourse)
-            {
-                Log.infoln("Retrying second segment");
+                Log.infoln("Skipping data transmission");
+                skippingDataTransmission = true;
+                break;
             }
         }
 
-        motorCoordinator.disarm();
-
-        if (plan.skipDataTransmission)
+        if (skippingDataTransmission)
         {
-            Log.infoln("Skipping data transmission");
             continue;
         }
 
@@ -149,7 +154,6 @@ void loop()
             }
 
             Log.traceln("Taking sample");
-
             serverLink.ensureConnected(Telemetry::TEAM_ID_MSG);
 
             const float temperature = temperatureSensor.getTemperatureReading();

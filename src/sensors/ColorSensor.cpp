@@ -14,12 +14,12 @@ bool ColorSensor::begin()
     return _colorSensor.begin();
 }
 
-RawRgbc ColorSensor::getReading()
+ColorMatching::RawRgbc ColorSensor::getReading()
 {
     uint16_t r, g, b, c;
     _colorSensor.getRawData(&r, &g, &b, &c);
     Log.verboseln("Raw Values: r: %u, g: %u, b: %u, c: %u", r, g, b, c);
-    return RawRgbc{r, g, b, c};
+    return ColorMatching::RawRgbc{r, g, b, c};
 }
 
 

@@ -25,12 +25,33 @@ ButtonState Button::getState()
     {
         if (!_isDown())
         {
-            return _doubleTapped() ? ButtonState::DoubleTapped : ButtonState::Pressed;
+            return _doubleTapped() ? ButtonState::DoubleTapped : ButtonState::SingleTapped;
         }
         delay(POLL_MS);
     }
 
     return ButtonState::Held;
+}
+
+ButtonState Button::waitForState(uint32_t timeMs)
+{
+    const uint32_t start = millis();
+
+    while (true)
+    {
+        const ButtonState state = getState();
+        if (state != ButtonState::None)
+        {
+            return state;
+        }
+
+        if (timeMs > 0 && millis() - start >= timeMs)
+        {
+            return ButtonState::None;
+        }
+
+        delay(POLL_MS);
+    }
 }
 
 bool Button::_isDown()

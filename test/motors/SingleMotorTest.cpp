@@ -32,16 +32,11 @@ void loop()
     motor.forward(MotorPwm::STRAIGHT);
     delay(2000);
 
-
     Log.infoln("BACKWARD");
-    motor.backward(MotorPwm::STRAIGHT * MotorPwm::STRAIGHT_OBSTACLE_MULTIPLIER);
+    motor.backward(MotorPwm::STRAIGHT);
     delay(2000);
 
     Log.infoln("BRAKE");
     motor.stop();
     delay(2000);
-
-
-    Log.noticeln("Cycle complete — repeating...");
-    delay(3000);
 }

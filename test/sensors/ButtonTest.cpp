@@ -4,7 +4,7 @@
 #include "../../include/sensors/Button.h"
 #include "Pins.h"
 
-Button button(Pins::SECOND_PHASE_BUTTON);
+Button button(Pins::BUTTON);
 
 void setup()
 {

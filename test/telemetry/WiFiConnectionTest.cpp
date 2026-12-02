@@ -1,7 +1,7 @@
 ﻿#include <Arduino.h>
 #include <ArduinoLog.h>
 
-#include "network/WiFiConnection.h"
+#include "telemetry/WiFiConnection.h"
 
 void setup()
 {

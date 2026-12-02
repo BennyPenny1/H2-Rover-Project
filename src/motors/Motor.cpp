@@ -35,3 +35,4 @@ void Motor::_drive(uint8_t input1_state, uint8_t input2_state, uint8_t speed)
     digitalWrite(_input2Pin, input2_state);
     analogWrite(_pwmPin, speed);
 }
+

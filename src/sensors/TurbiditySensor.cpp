@@ -8,10 +8,10 @@ TurbiditySensor::TurbiditySensor(uint8_t pin)
 
 float TurbiditySensor::getReading()
 {
-    int reading = analogRead(_pin);
+    double reading = analogRead(_pin);
 
     // Convert ADC reading (0–1023) to voltage (0–5V)
-    float voltage = reading * (5.0 / 1023.0);
+    double voltage = reading * (5.0 / 1023.0);
     // NTU calculation
     float ntu = -1120.4 * sq(voltage) + 5742.3 * voltage - 4353.8;
     Log.verboseln("Reading: %d", reading);

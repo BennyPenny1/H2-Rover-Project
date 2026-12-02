@@ -1,7 +1,7 @@
-﻿#include "network/ServerLink.h"
+﻿#include "telemetry/ServerLink.h"
 #include <ArduinoLog.h>
-#include "network/Telemetry.h"
-#include "network/WiFiConnection.h"
+#include "telemetry/Telemetry.h"
+#include "telemetry/WiFiConnection.h"
 
 
 ServerLink::ServerLink(const ServerEndpoint& serverEndpoint)

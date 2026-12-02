@@ -3,7 +3,7 @@
 #include <cstdint>
 
 /**
- * @brief Static class responsible for the arduino's connection to the competition's wifi
+ * @brief Responsible for the arduino's connection to the competition's wifi
  */
 class WiFiConnection
 {

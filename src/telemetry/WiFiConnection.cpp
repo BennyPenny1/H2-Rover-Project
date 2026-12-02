@@ -1,10 +1,8 @@
-﻿#include "../../include/network/WiFiConnection.h"
+﻿#include "../../include/telemetry/WiFiConnection.h"
 
 #include <WiFi.h>
 #include <Arduino.h>
 #include <ArduinoLog.h>
-
-#include "network/Telemetry.h"
 
 bool WiFiConnection::connect()
 {

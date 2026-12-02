@@ -13,6 +13,6 @@ void setup() {
 }
 
 void loop() {
-    turbiditySensor.readAveragedTurbidity();
+    turbiditySensor.getReading();
     delay(500);
 }

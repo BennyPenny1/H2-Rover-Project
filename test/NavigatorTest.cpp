@@ -23,7 +23,7 @@ void loop() {
     Log.infoln("Travelling terrain segment");
 
     navigator.setTerrainMode(true);
-    navigator.straightUntil(Color::White);
+    navigator.straightUntil(ColorMatching::White);
 
     Log.infoln("Finished");
 

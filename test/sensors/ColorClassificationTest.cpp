@@ -20,7 +20,9 @@ void setup()
 
 void loop()
 {
-    Color color = normalizedRgbcToColor(normalizeRawRgbc(colorSensor.getReading()));
-    Log.infoln("Color: %s", toString(color));
+    Color color = ColorMatching::classify(ColorMatching::normalize(colorSensor.getReading()));
+    Log.infoln("Color: %s", ColorMatching::toString(color));
     delay(READING_INTERVAL_MS);
 }
+
+

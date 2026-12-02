@@ -3,7 +3,7 @@
 
 
 Navigator::Navigator(MotorCoordinator& motorControl, ColorSensor& colorSensor)
-    : _motorControl(motorControl), _colorSensor(colorSensor)
+    : _motorCoordinator(motorControl), _colorSensor(colorSensor)
 {
 }
 
@@ -34,13 +34,13 @@ void Navigator::travelLine(Color right, Color left, Color center, Color destinat
         else if (currentColor == right)
         {
             Log.traceln("Nudging left");
-            _softPivot(false);
+            _curve(false);
             _onLine(recoveryState, TurnDirection::Left);
         }
         else if (currentColor == left)
         {
             Log.traceln("Nudging right");
-            _softPivot(true);
+            _curve(true);
             _onLine(recoveryState, TurnDirection::Right);
         }
         else
@@ -116,7 +116,6 @@ void Navigator::travelLine(Color line, Color destination)
             _makeRecoveryAdjustment(recoveryState);
         }
 
-
         Log.traceln("---------end of iteration-----------");
     }
 }
@@ -180,7 +179,7 @@ void Navigator::_onLine(RecoveryState& recoveryState, TurnDirection turnDirectio
     }
 
     recoveryState.isLost = false;
-    recoveryState.sweepLimit = defaultSweepLimit;
+    recoveryState.sweepLimit = DEFAULT_SWEEP_LIMIT;
     recoveryState.sweepStepsTaken = 0;
 }
 
@@ -189,14 +188,14 @@ void Navigator::_makeRecoveryAdjustment(RecoveryState& recoveryState)
 {
     if (!recoveryState.isLost)
     {
-        if (recoveryState.sweepStepsTaken < defaultSweepLimit)
+        if (recoveryState.sweepStepsTaken < DEFAULT_SWEEP_LIMIT)
         {
-            Log.traceln("Nudging to %s", recoveryState.sweepRight ? "right" : "left");
-            _softPivot(recoveryState.sweepRight);
+            Log.traceln("Pivoting to %s", recoveryState.sweepRight ? "right" : "left");
+            _pivot(recoveryState.sweepRight);
             recoveryState.sweepStepsTaken++;
             return;
         }
-        // arc adjustments didnt work, switch to searching in place
+        // adjustments towards current direction didn't work, switch to searching in place
         recoveryState.isLost = true;
         recoveryState.sweepRight = !recoveryState.sweepRight; // first sweep goes against the last correction
         recoveryState.sweepStepsTaken = 0;
@@ -206,7 +205,7 @@ void Navigator::_makeRecoveryAdjustment(RecoveryState& recoveryState)
     {
         // sweep in current direction failed, go other way
         recoveryState.sweepRight = !recoveryState.sweepRight;
-        recoveryState.sweepLimit += defaultSweepLimit;
+        recoveryState.sweepLimit += DEFAULT_SWEEP_LIMIT;
         recoveryState.sweepStepsTaken = 0;
         Log.traceln("Flipping sweep direction to %s, Sweep Steps: %d", recoveryState.sweepRight ? "right" : "left",
                     recoveryState.sweepLimit);
@@ -228,65 +227,46 @@ bool Navigator::terrainMode() const
 }
 
 
-void Navigator::_softPivot(bool turnRight)
+void Navigator::_curve(bool turnRight)
 {
-    uint8_t forwardPwm = MotorPwm::SOFT_PIVOT_FORWARD;
-    uint8_t backwardPwm = MotorPwm::SOFT_PIVOT_BACKWARD;
+    const int16_t forwardPwm = MotorPwm::CURVE_FORWARD;
+    const int16_t backwardPwm = MotorPwm::CURVE_BACKWARD;
 
     if (turnRight)
     {
-        _motorControl.right(forwardPwm, backwardPwm);
+        _motorCoordinator.drive(forwardPwm, -backwardPwm, MotorTiming::CURVE_MS);
     }
     else
     {
-        _motorControl.left(forwardPwm, backwardPwm);
+        _motorCoordinator.drive(-backwardPwm, forwardPwm, MotorTiming::CURVE_MS);
     }
-
-    delay(MotorTiming::SOFT_PIVOT_MS);
 }
 
 void Navigator::_pivot(bool turnRight)
 {
+    const int16_t pwm = MotorPwm::PIVOT_PWM;
+
     if (turnRight)
     {
-        _motorControl.right(MotorPwm::PIVOT_PWM, MotorPwm::PIVOT_PWM);
+        _motorCoordinator.drive(pwm, -pwm, MotorTiming::PIVOT_MS);
     }
     else
     {
-        _motorControl.left(MotorPwm::PIVOT_PWM, MotorPwm::PIVOT_PWM);
+        _motorCoordinator.drive(-pwm, pwm, MotorTiming::PIVOT_MS);
     }
-
-    delay(MotorTiming::PIVOT_MS);
-}
-
-void Navigator::_curve(bool turnRight)
-{
-    if (turnRight)
-    {
-        _motorControl.forward(MotorPwm::CURVE_INNER, MotorPwm::CURVE_OUTER);
-    }
-    else
-    {
-        _motorControl.forward(MotorPwm::CURVE_OUTER, MotorPwm::CURVE_INNER);
-    }
-
-    delay(MotorTiming::CURVE_MS);
 }
 
 void Navigator::_straight()
 {
-    uint8_t forwardPwm = _isTerrainMode ? MotorPwm::STRAIGHT_TERRAIN : MotorPwm::STRAIGHT;
-    uint16_t delayMs = _isTerrainMode ? MotorTiming::STRAIGHT_TERRAIN_MS : MotorPwm::STRAIGHT;
+    const uint8_t pwm = _isTerrainMode ? MotorPwm::STRAIGHT_TERRAIN : MotorPwm::STRAIGHT;
+    const uint16_t timeMs = _isTerrainMode ? MotorTiming::STRAIGHT_TERRAIN_MS : MotorTiming::STRAIGHT_MS;
 
-    _motorControl.forward(forwardPwm, forwardPwm);
-
-    delay(delayMs);
+    _motorCoordinator.drive(pwm, pwm, timeMs);
 }
 
 Color Navigator::_readColor()
 {
-    _motorControl.stop();
+    _motorCoordinator.stop();
     delay(MotorTiming::SETTLE_MS);
-    Color color = normalizedRgbcToColor(normalizeRawRgbc(_colorSensor.getReading()));
-    return color;
+    return ColorMatching::classify(ColorMatching::normalize(_colorSensor.getReading()));
 }

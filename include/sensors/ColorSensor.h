@@ -2,7 +2,7 @@
 #define H2_ROVER_PROJECT_COLORSENSOR_H
 
 #include <Adafruit_TCS34725.h>
-#include "Color.h"
+#include "ColorMatching.h"
 
 class ColorSensor
 {
@@ -19,7 +19,7 @@ public:
     /**
      * @returns A color reading
      */
-    RawRgbc getReading();
+    ColorMatching::RawRgbc getReading();
 
     /// How long the sensor collects the color sample
     static const uint16_t INTEGRATION_TIME_MS = TCS34725_INTEGRATIONTIME_50MS;

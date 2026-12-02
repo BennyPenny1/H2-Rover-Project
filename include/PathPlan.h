@@ -27,20 +27,11 @@ namespace PathPlan
         return "Unknown";
     }
 
-    /**
-     * @brief One attempt at a path
-     */
-    struct Plan
-    {
-        Difficulty difficulty;
-        bool skipDataTransmission;
-    };
-
     /// The path attempts to be run in order
-    constexpr Plan Plans[] = {
-        {Difficulty::Easy, false},
-        {Difficulty::Medium, false},
-        {Difficulty::Hard, false},
+    constexpr PathPlan::Difficulty Plan[] = {
+        Difficulty::Easy,
+        Difficulty::Medium,
+        Difficulty::Hard
     };
 }
 

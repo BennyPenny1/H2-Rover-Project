@@ -15,34 +15,37 @@ void MotorCoordinator::begin()
     disarm();
 }
 
-void MotorCoordinator::forward(uint8_t rightPwm, uint8_t leftPwm)
+void MotorCoordinator::drive(int16_t leftPwm, int16_t rightPwm, uint16_t timeMs)
 {
-    _rightMotor.forward(rightPwm);
-    _leftMotor.forward(leftPwm);
-}
+    leftPwm  = constrain(leftPwm,  -255, 255);
+    rightPwm = constrain(rightPwm, -255, 255);
 
-void MotorCoordinator::right(uint8_t forwardPwm, uint8_t backwardPwm)
-{
-    _rightMotor.backward(backwardPwm);
-    _leftMotor.forward(forwardPwm);
-}
+    if (leftPwm > 0)
+    {
+        _leftMotor.forward(leftPwm);
+    }
+    else
+    {
+        _leftMotor.backward(rightPwm);
+    }
 
-void MotorCoordinator::left(uint8_t forwardPwm, uint8_t backwardPwm)
-{
-    _leftMotor.backward(backwardPwm);
-    _rightMotor.forward(forwardPwm);
+    if (rightPwm > 0)
+    {
+        _rightMotor.forward(rightPwm);
+    }
+    else
+    {
+        _rightMotor.backward(leftPwm);
+    }
+
+    delay(timeMs);
+    stop();
 }
 
 void MotorCoordinator::stop()
 {
-    _rightMotor.stop();
     _leftMotor.stop();
-}
-
-void MotorCoordinator::backward(uint8_t rightPwm, uint8_t leftPwm)
-{
-    _rightMotor.backward(rightPwm);
-    _leftMotor.backward(leftPwm);
+    _rightMotor.stop();
 }
 
 bool MotorCoordinator::isArmed() const

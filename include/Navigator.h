@@ -10,10 +10,8 @@
 namespace MotorPwm
 {
     constexpr uint8_t STRAIGHT = 95; ///< Pwm for driving straight
-    constexpr uint8_t CURVE_OUTER = 105; ///< Pwm for the outside motor of a curve adjustment
-    constexpr uint8_t CURVE_INNER = 75; ///< Pwm for the inside motor of a curve adjustment
-    constexpr uint8_t SOFT_PIVOT_FORWARD = 155; ///< Pwm for the motor driving forwards durning a soft pivot
-    constexpr uint8_t SOFT_PIVOT_BACKWARD = 100; ///< Pwm for the motor driving backwards during a soft pivot
+    constexpr uint8_t CURVE_FORWARD = 155; ///< Pwm for the motor driving forwards during a curve
+    constexpr uint8_t CURVE_BACKWARD = 100; ///< Pwm for the motor driving backwards during a curve
     constexpr uint8_t PIVOT_PWM = 155; ///< Pwm for a pivot
 
     constexpr float STRAIGHT_TERRAIN = 215; ///< Multiplier of the straight pwm when going over the terrain
@@ -27,14 +25,11 @@ namespace MotorTiming
     constexpr uint16_t STRAIGHT_MS = 100; ///< How long the motor will drive straight for
     constexpr uint16_t STRAIGHT_TERRAIN_MS = 500;
     constexpr uint16_t CURVE_MS = 100; ///< How long the motor curves for
-    constexpr uint16_t SOFT_PIVOT_MS = 115; ///< How long the motor soft pivots for
     constexpr uint16_t PIVOT_MS = 125; ///< How long the rover pivots for
     constexpr uint16_t SETTLE_MS = ColorSensor::INTEGRATION_TIME_MS * 1.5; ///< Time between steps
 
-    /// How long to drive straight after hitting the first checkpoint when turning towards the medium or hard path
-    constexpr  uint16_t FIRST_CHECKPOINT_TURN_MS = 350;
     /// How long to drive straight after hitting the first checkpoint when going straight towards the easy path
-    constexpr  uint16_t FIRST_CHECKPOINT_STRAIGHT_MS = 350;
+    constexpr uint16_t FIRST_CHECKPOINT_STRAIGHT_MS = 350;
 }
 
 
@@ -111,7 +106,7 @@ private:
     {
         bool isLost = false;
         bool sweepRight = false;
-        uint8_t sweepLimit = defaultSweepLimit;
+        uint8_t sweepLimit = DEFAULT_SWEEP_LIMIT;
         uint8_t sweepStepsTaken = 0;
     };
 
@@ -122,18 +117,60 @@ private:
         Left
     };
 
-    void _makeRecoveryAdjustment(RecoveryState& navigationContext);
+    /**
+     * @brief Updates the recovery state when the rover is back on the line.
+     *
+     * @param recoveryState state of the vehicle's recovery process
+     * @param turnDirection direction of the last correction
+     */
     void _onLine(RecoveryState& recoveryState, TurnDirection turnDirection);
 
+    /**
+     * @brief Attempts to get the rover back on the line when it goes off track.
+     *
+     * @param recoveryState state of the vehicle's recovery process
+     */
+    void _makeRecoveryAdjustment(RecoveryState& recoveryState);
+
+    /**
+     * @brief Turns the rover in place for one step
+     *
+     * Drives the wheels in opposite directions at equal power (MotorPwm::PIVOT_PWM) for MotorTiming::PIVOT_MS
+     *
+     * @param turnRight True to turn right, false to turn left
+     */
     void _pivot(bool turnRight);
-    void _softPivot(bool turnRight);
+
+    /**
+     * @brief Turns for one step with a less harsh rotation so the rover moves forward during the adjustment
+     *
+     * Drives the wheels in opposite directions at unequal power, so the rover creeps
+     * forward as it rotates. The forward wheel uses MotorPwm::CURVE_FORWARD and the
+     * backward wheel uses MotorPwm::CURVE_BACKWARD, for MotorTiming::CURVE_MS
+     *
+     * @param turnRight True to turn right, false to turn left
+     */
     void _curve(bool turnRight);
+
+    /**
+     * @brief Drives straight forward for one step
+     *
+     * Uses MotorPwm::STRAIGHT, or MotorPwm::STRAIGHT_TERRAIN in terrain mode, for MotorTiming::STRAIGHT_MS
+     */
     void _straight();
+
+    /**
+     * @brief Stops the motors, waits for the rover to settle, then reads the color sensor
+     *
+     * Waits MotorTiming::SETTLE_MS so that color sensor reads are more accurate
+     *
+     * @return The color under the sensor
+     */
     Color _readColor();
 
-    static constexpr uint8_t defaultSweepLimit = 4; // number of arc adjustments before declaring lost
+    static constexpr uint8_t DEFAULT_SWEEP_LIMIT = 4; // number of arc adjustments before declaring lost
 
-    MotorCoordinator& _motorControl;
+    MotorCoordinator& _motorCoordinator;
     ColorSensor& _colorSensor;
 
     bool _isTerrainMode = false;

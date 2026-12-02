@@ -2,8 +2,8 @@
 
 #include "ArduinoLog.h"
 #include "Navigator.h"
-#include "network/Telemetry.h"
-#include "network/ServerLink.h"
+#include "telemetry/ServerLink.h"
+#include "telemetry/Telemetry.h"
 
 ServerLink serverLink(Telemetry::ENDPOINT);
 

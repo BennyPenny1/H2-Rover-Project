@@ -21,34 +21,13 @@ public:
     void begin();
 
     /**
-     * @breif Moves both motors forward
+     * @brief Drives both motors for a fixed time, then stops
      *
-     * @param rightPwm pwm of the left motor
-     * @param leftPwm pwm of the right motor
+     * @param leftPwm  Left motor pwm, -255 (full reverse) to 255 (full forward)
+     * @param rightPwm Right motor pwm, -255 (full reverse) to 255 (full forward)
+     * @param timeMs How long to drive for
      */
-    void forward(uint8_t rightPwm, uint8_t leftPwm);
-
-    /**
-     * @param rightPwm Pwm of the left motor
-     * @param leftPwm Pwm of the right motor
-     */
-    void backward(uint8_t rightPwm, uint8_t leftPwm);
-
-    /**
-     * @brief Pivots the motor to the right by moving the motor on the right backwards and the motor on the left forwards
-     *
-     * @param forwardPwm Pwm of the motor that will go forward (the left motor)
-     * @param backwardPwm Pwm of the motor that will go backwards (the right motor)
-     */
-    void right(uint8_t forwardPwm, uint8_t backwardPwm);
-
-    /**
-     * @brief Pivots the motor to the left by moving the motor on the left backwards and the motor on the right forwards
-     *
-     * @param forwardPwm Pwm of the motor that will go forward (the right motor)
-     * @param backwardPwm Pwm of the motor that will go backwards (the left motor)
-     */
-    void left(uint8_t forwardPwm, uint8_t backwardPwm);
+    void drive(int16_t leftPwm, int16_t rightPwm, uint16_t timeMs);
 
     /**
      * @brief Stops both motors
