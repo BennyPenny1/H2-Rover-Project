@@ -1,4 +1,4 @@
-﻿#include "../../include/sensors/TurbiditySensor.h"
+#include "sensors/TurbiditySensor.h"
 #include "ArduinoLog.h"
 
 TurbiditySensor::TurbiditySensor(uint8_t pin)
@@ -8,7 +8,7 @@ TurbiditySensor::TurbiditySensor(uint8_t pin)
 
 float TurbiditySensor::getReading()
 {
-    double reading = analogRead(_pin);
+    int reading = analogRead(_pin);
 
     // Convert ADC reading (0–1023) to voltage (0–5V)
     double voltage = reading * (5.0 / 1023.0);

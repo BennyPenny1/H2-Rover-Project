@@ -126,7 +126,7 @@ void Navigator::turnUntil(Color destination, bool turnRight)
 
     Color currentColor;
 
-    while (!reachedDestination) // turn left incrementally until find desired line
+    while (!reachedDestination) // turn incrementally until destination color is found
     {
         Log.traceln("---------start of iteration-----------");
 
@@ -152,7 +152,7 @@ void Navigator::straightUntil(Color destination)
 
     Color currentColor;
 
-    while (!reachedDestination) // turn left incrementally until find desired line
+    while (!reachedDestination) // drive straight incrementally until destination color is found
     {
         Log.traceln("---------start of iteration-----------");
 

@@ -1,8 +1,6 @@
-﻿#include "../../include/motors/MotorCoordinator.h"
+#include "motors/MotorCoordinator.h"
 
-#include "../../.pio/libdeps/temperature_sensor_test/ArduinoLog/ArduinoLog.h"
-
-MotorCoordinator::MotorCoordinator(Motor& right, Motor& left, uint8_t standbyPin)
+MotorCoordinator::MotorCoordinator(Motor& right, Motor& left, pin_size_t standbyPin)
     : _rightMotor(right), _leftMotor(left), _standbyPin(standbyPin)
 {
 }
@@ -12,7 +10,8 @@ void MotorCoordinator::begin()
     pinMode(_standbyPin, OUTPUT);
     _rightMotor.begin();
     _leftMotor.begin();
-    disarm();
+    digitalWrite(_standbyPin, LOW);
+    _isArmed = false;
 }
 
 void MotorCoordinator::drive(int16_t leftPwm, int16_t rightPwm, uint16_t timeMs)
@@ -24,18 +23,26 @@ void MotorCoordinator::drive(int16_t leftPwm, int16_t rightPwm, uint16_t timeMs)
     {
         _leftMotor.forward(leftPwm);
     }
+    else if (leftPwm < 0)
+    {
+        _leftMotor.backward(-leftPwm);
+    }
     else
     {
-        _leftMotor.backward(rightPwm);
+        _leftMotor.stop();
     }
 
     if (rightPwm > 0)
     {
         _rightMotor.forward(rightPwm);
     }
+    else if (rightPwm < 0)
+    {
+        _rightMotor.backward(-rightPwm);
+    }
     else
     {
-        _rightMotor.backward(leftPwm);
+        _rightMotor.stop();
     }
 
     delay(timeMs);

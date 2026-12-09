@@ -14,7 +14,7 @@ namespace MotorPwm
     constexpr uint8_t CURVE_BACKWARD = 100; ///< Pwm for the motor driving backwards during a curve
     constexpr uint8_t PIVOT_PWM = 155; ///< Pwm for a pivot
 
-    constexpr float STRAIGHT_TERRAIN = 215; ///< Multiplier of the straight pwm when going over the terrain
+    constexpr uint8_t STRAIGHT_TERRAIN = 215; ///< Pwm for driving straight over terrain
 }
 
 /**
@@ -23,7 +23,7 @@ namespace MotorPwm
 namespace MotorTiming
 {
     constexpr uint16_t STRAIGHT_MS = 100; ///< How long the motor will drive straight for
-    constexpr uint16_t STRAIGHT_TERRAIN_MS = 500;
+    constexpr uint16_t STRAIGHT_TERRAIN_MS = 500; ///< How long the motor will drive straight for in terrain mode
     constexpr uint16_t CURVE_MS = 100; ///< How long the motor curves for
     constexpr uint16_t PIVOT_MS = 125; ///< How long the rover pivots for
     constexpr uint16_t SETTLE_MS = ColorSensor::INTEGRATION_TIME_MS * 1.5; ///< Time between steps
@@ -44,7 +44,7 @@ public:
     /**
      * @brief Sets whether the rover is travelling in terrain mode
      *
-     * Terrain mode increases the PWM values of the steps via their multiplier
+     * Terrain mode uses MotorPwm::STRAIGHT_TERRAIN and MotorTiming::STRAIGHT_TERRAIN_MS for straight steps
      */
     void setTerrainMode(bool terrain);
 
@@ -155,7 +155,8 @@ private:
     /**
      * @brief Drives straight forward for one step
      *
-     * Uses MotorPwm::STRAIGHT, or MotorPwm::STRAIGHT_TERRAIN in terrain mode, for MotorTiming::STRAIGHT_MS
+     * Uses MotorPwm::STRAIGHT for MotorTiming::STRAIGHT_MS, or MotorPwm::STRAIGHT_TERRAIN for
+     * MotorTiming::STRAIGHT_TERRAIN_MS in terrain mode
      */
     void _straight();
 

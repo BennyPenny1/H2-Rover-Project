@@ -1,6 +1,4 @@
-﻿#include "../../include/sensors/Button.h"
-
-#include "../../.pio/libdeps/temperature_sensor_test/ArduinoLog/ArduinoLog.h"
+#include "sensors/Button.h"
 
 Button::Button(pin_size_t pin)
     : _pin(pin)

@@ -88,9 +88,10 @@ namespace ColorMatching
         auto clear = static_cast<float>(rawRgbc.c);
 
         auto normalizedRgbc = NormalizedRgbc{
-            (float)rawRgbc.r / clear * 255,
-            (float)rawRgbc.g / clear * 255,
-            (float)rawRgbc.b / clear * 255,
+            static_cast<float>(rawRgbc.r) / clear * 255.0f,
+            static_cast<float>(rawRgbc.g) / clear * 255.0f,
+            static_cast<float>(rawRgbc.b) / clear * 255.0f,
+            rawRgbc.c
         };
         Log.verboseln("Normalized Values: r: %F, g: %F, b: %F", normalizedRgbc.r, normalizedRgbc.g, normalizedRgbc.b);
         return normalizedRgbc;

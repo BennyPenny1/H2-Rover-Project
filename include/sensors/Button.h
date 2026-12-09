@@ -3,7 +3,7 @@
 
 #include <cstdint>
 #include "Arduino.h"
-#include "../../.pio/libdeps/og_network_link/ArduinoLog/ArduinoLog.h"
+#include <ArduinoLog.h>
 
 enum class ButtonState
 {
@@ -36,7 +36,7 @@ inline const char* toString(ButtonState buttonState)
 class Button
 {
 public:
-    Button(uint8_t pin);
+    Button(pin_size_t pin);
 
     /**
      * @brief Configures the pins.
@@ -48,8 +48,8 @@ public:
     /**
      * @brief Reads the button, blocking while it is down.
      *
-     * Returns immediately with None if the button is up. If it is down, waits up to HOLD_MS to see whether it is
-     * released (Pressed) or still down (Held).
+     * Returns immediately with None if the button is up. If it is down, waits up to HOLD_WINDOW_MS to see whether it is
+     * released (SingleTapped or DoubleTapped) or still down (Held).
      *
      * @return The state of the button.
      */

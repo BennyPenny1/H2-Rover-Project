@@ -5,7 +5,7 @@
 #include "Telemetry.h"
 
 /**
- * A connection to the server
+ * @brief A connection to the server
  */
 class ServerLink
 {
@@ -32,14 +32,18 @@ public:
     bool isConnected();
 
     /**
-     * @brief lazily connects the the server and retries on failure
+     * @brief Lazily connects to the server and retries on failure
+     *
+     * @param handshakeMsg Message sent once a connection is established
      */
     void ensureConnected(const String& handshakeMsg = "");
 
     /**
+     * @brief Sends a line-delimited message to the server
+     *
      * @param data Message to be sent to the server
      *
-     * @return Whether or not the messages was successfully sent
+     * @return Whether or not the message was successfully sent
      */
     bool sendData(const String& data);
 

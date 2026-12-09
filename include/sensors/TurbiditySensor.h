@@ -4,6 +4,9 @@
 #include "Arduino.h"
 
 
+/**
+ * @brief Reads water turbidity from an analog sensor and converts it to NTU
+ */
 class TurbiditySensor
 {
 public:

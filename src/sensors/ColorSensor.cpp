@@ -1,9 +1,9 @@
-﻿#include "../../include/sensors/ColorSensor.h"
+#include "sensors/ColorSensor.h"
 #include <ArduinoLog.h>
 
 ColorSensor::ColorSensor()
     : _colorSensor(
-        INTEGRATION_TIME_MS,
+        INTEGRATION_TIME,
         TCS34725_GAIN_4X
     )
 {

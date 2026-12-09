@@ -1,7 +1,6 @@
 ﻿#include <Arduino.h>
 
 #include "ArduinoLog.h"
-#include "Navigator.h"
 #include "telemetry/ServerLink.h"
 #include "telemetry/Telemetry.h"
 

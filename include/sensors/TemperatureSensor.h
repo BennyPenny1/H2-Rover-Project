@@ -3,6 +3,9 @@
 
 #include <DHT.h>
 
+/**
+ * @brief Reads temperature and humidity from a DHT11 sensor
+ */
 class TemperatureSensor
 {
 public:

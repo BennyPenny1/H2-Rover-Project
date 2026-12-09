@@ -4,7 +4,6 @@
 #include "sensors/ColorSensor.h"
 
 ColorSensor colorSensor;
-Color color = Color::Unknown;
 
 constexpr int NUM_READINGS = 20;
 constexpr int READING_INTERVAL_MS = ColorSensor::INTEGRATION_TIME_MS;
@@ -22,7 +21,10 @@ void setup()
 
 void loop()
 {
-    ColorMatching::RawRgbc average = {0, 0, 0};
+    uint32_t sumR = 0;
+    uint32_t sumG = 0;
+    uint32_t sumB = 0;
+    uint32_t sumC = 0;
 
     Log.noticeln("Place color under sensor.");
     Log.noticeln("Starting in:");
@@ -37,18 +39,20 @@ void loop()
     {
         ColorMatching::RawRgbc reading = colorSensor.getReading();
 
-        average.r += reading.r;
-        average.g += reading.g;
-        average.b += reading.b;
-        average.c += reading.c;
+        sumR += reading.r;
+        sumG += reading.g;
+        sumB += reading.b;
+        sumC += reading.c;
 
         delay(READING_INTERVAL_MS);
     }
 
-    average.r /= NUM_READINGS;
-    average.g /= NUM_READINGS;
-    average.b /= NUM_READINGS;
-    average.c /= NUM_READINGS;
+    ColorMatching::RawRgbc average = {
+        static_cast<uint16_t>(sumR / NUM_READINGS),
+        static_cast<uint16_t>(sumG / NUM_READINGS),
+        static_cast<uint16_t>(sumB / NUM_READINGS),
+        static_cast<uint16_t>(sumC / NUM_READINGS)
+    };
 
     Log.infoln("Raw Averages out of %d readings:", NUM_READINGS);
     Log.infoln("r: %u, g: %u, b: %u, c: %u", average.r, average.g, average.b, average.c);

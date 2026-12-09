@@ -5,7 +5,6 @@
 #include "sensors/TurbiditySensor.h"
 
 TurbiditySensor turbiditySensor(Pins::TURBIDITY_SENSOR);
-float humidity, temperature;
 
 void setup() {
     Serial.begin(9600);

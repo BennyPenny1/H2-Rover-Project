@@ -44,8 +44,8 @@ bool ServerLink::connect(const String& handshakeMsg)
 
 void ServerLink::disconnect()
 {
-    WiFiConnection::disconnect();
     _remoteClient.stop();
+    WiFiConnection::disconnect();
 }
 
 bool ServerLink::isConnected()

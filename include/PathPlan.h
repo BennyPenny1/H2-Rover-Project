@@ -14,7 +14,7 @@ namespace PathPlan
     };
 
     /**
-     * @brief Converts PathDifficulty (enum) to a string
+     * @brief Converts Difficulty (enum) to a string
      */
     inline const char* toString(Difficulty difficulty)
     {

@@ -6,7 +6,7 @@
 
 
 /**
- * Coordinates the movement of both motors
+ * @brief Coordinates the movement of both motors
  */
 class MotorCoordinator
 {
@@ -51,7 +51,8 @@ public:
     bool isArmed() const;
 
 private:
-    Motor &_rightMotor, _leftMotor;
+    Motor& _rightMotor;
+    Motor& _leftMotor;
     pin_size_t _standbyPin;
     bool _isArmed = false;
 };
