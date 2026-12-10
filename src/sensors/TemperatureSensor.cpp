@@ -14,14 +14,14 @@ void TemperatureSensor::begin()
 
 float TemperatureSensor::getHumidityReading()
 {
-    float humidity = _tempSensor.readHumidity();
+    const float humidity = _tempSensor.readHumidity();
     Log.traceln("Humidity: %F", humidity);
     return humidity;
 }
 
 float TemperatureSensor::getTemperatureReading()
 {
-    float temperature = _tempSensor.readTemperature();
+    const float temperature = _tempSensor.readTemperature();
     Log.traceln("Temperature: %F", temperature);
     return temperature;
 }

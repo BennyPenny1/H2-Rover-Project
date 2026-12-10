@@ -85,9 +85,9 @@ namespace ColorMatching
             return NormalizedRgbc{0, 0, 0, 0};
         }
 
-        auto clear = static_cast<float>(rawRgbc.c);
+        const auto clear = static_cast<float>(rawRgbc.c);
 
-        auto normalizedRgbc = NormalizedRgbc{
+        const auto normalizedRgbc = NormalizedRgbc{
             static_cast<float>(rawRgbc.r) / clear * 255.0f,
             static_cast<float>(rawRgbc.g) / clear * 255.0f,
             static_cast<float>(rawRgbc.b) / clear * 255.0f,
@@ -104,7 +104,7 @@ namespace ColorMatching
      */
     inline static Color classify(const NormalizedRgbc& normalizedRgbc)
     {
-        Color bestColorMatch = Color::Unknown;
+        auto bestColorMatch = Color::Unknown;
         float bestDistance = MAX_DISTANCE;
 
         for (const ColorMapping& colorMapping : COLOR_MAPPINGS)
@@ -116,7 +116,7 @@ namespace ColorMatching
                 continue;
             }
 
-            float distance = fabsf(normalizedRgbc.r - colorMapping.r)
+            const float distance = fabsf(normalizedRgbc.r - colorMapping.r)
                 + fabsf(normalizedRgbc.g - colorMapping.g)
                 + fabsf(normalizedRgbc.b - colorMapping.b);
 

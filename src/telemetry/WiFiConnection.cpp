@@ -21,7 +21,7 @@ bool WiFiConnection::connect()
     Log.traceln("Connecting to SSID: %s", WiFiConnection::SSID);
 
     WiFi.begin(WiFiConnection::SSID, WiFiConnection::PASSWORD);
-    unsigned long start = millis();
+    const unsigned long start = millis();
 
     while (millis() - start < WIFI_TIMEOUT_MS)
     {

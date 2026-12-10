@@ -13,7 +13,7 @@ void Navigator::travelLine(Color right, Color left, Color center, Color destinat
 
     RecoveryState recoveryState;
 
-    Color currentColor = Color::Unknown;
+    auto currentColor = Color::Unknown;
 
     while (!reachedDestination)
     {

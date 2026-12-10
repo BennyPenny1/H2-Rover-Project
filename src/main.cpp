@@ -104,7 +104,7 @@ void loop()
                 "Double tap to start data transmission phase\n"
                 "Hold to skip data transmission phase and start your next run");
 
-            ButtonState state = button.waitForState();
+            const ButtonState state = button.waitForState();
 
             if (state == ButtonState::SingleTapped)
             {
@@ -137,7 +137,7 @@ void loop()
         while (true)
         {
             bool stopTakingSamples = false;
-            uint32_t start = millis();
+            const uint32_t start = millis();
             while (millis() - start < Telemetry::MESSAGE_INTERVAL_MS)
             {
                 if (button.getState() != ButtonState::None)

@@ -20,7 +20,7 @@ namespace Telemetry
     // must be constexpr friendly
     constexpr ServerEndpoint ENDPOINT{ {192, 168, 0, 248}, 5000 };
 
-    const String TEAM_ID_MSG = String(R"({"team_id": "tues_8_team_1"})");
+    const auto TEAM_ID_MSG = String(R"({"team_id": "tues_8_team_1"})");
 
     constexpr uint32_t MESSAGE_INTERVAL_MS = 3000;
 

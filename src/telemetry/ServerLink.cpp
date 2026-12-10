@@ -18,7 +18,7 @@ bool ServerLink::connect(const String& handshakeMsg)
     }
 
     _remoteClient.stop();
-    IPAddress ip = IPAddress(_serverEndpoint.ipBytes[0],
+    const auto ip = IPAddress(_serverEndpoint.ipBytes[0],
                              _serverEndpoint.ipBytes[1],
                              _serverEndpoint.ipBytes[2],
                              _serverEndpoint.ipBytes[3]);
@@ -60,9 +60,9 @@ bool ServerLink::sendData(const String& data)
         return false;
     }
 
-    size_t written = _remoteClient.println(data);
+    const size_t written = _remoteClient.println(data);
     _remoteClient.flush();
-    bool success = written >= data.length();
+    const bool success = written >= data.length();
 
     if (success)
     {
