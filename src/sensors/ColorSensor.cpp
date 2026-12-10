@@ -3,7 +3,7 @@
 
 ColorSensor::ColorSensor()
     : _colorSensor(
-        INTEGRATION_TIME,
+        INTEGRATION_TIME_MS,
         TCS34725_GAIN_4X
     )
 {

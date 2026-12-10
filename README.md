@@ -65,7 +65,7 @@ src/
     (Same folders layout as include)
     main.cpp            Sketch for running the competition
     
-test/               Hardware test sketches
+test/               Test sketches
 platformio.ini      Build environments
 ```
 
@@ -78,12 +78,12 @@ platformio.ini      Build environments
 | `TurbiditySensor` | Reads turbidity and returns it in NTU |
 | `Navigator` | Coordinator of the color sensor and motors to traverse the different paths|
 | `Button` | Simulates a button with a jumper cable |
-| `WiFiConnection` | Responsible for the arduino's connection to the competition's wifi |
+| `WiFiConnection` | Responsible for the arduino's connection to the wifi |
 | `ServerLink` | A connection to the server |
 
 | Namespace | Path | Job |
 | --------- | ---- | --- |
-| `Telemetry` | /include/telemetry/Telemetry.h |Constants responsible for the transmission of data |
+| `Telemetry` | /include/telemetry/Telemetry.h | Constants responsible for the transmission of data |
 | `ColorMatching` | `/include/sensors/ColorMatching.h` | Constants responsible for matching color sensor readings to colors |
 | `MotorPwm` | /include/Navigator.h | Motor PWM constants for different types of turns the navigator uses |
 | `MotorTiming` | /include/Navigator.h | Motor timing constants for lengths of the types of turns that the navigator uses |
@@ -127,28 +127,24 @@ Motors have a deadband: below some PWM the wheels will not turn at all, and the 
 
 ### 3. Color sensor calibration (the biggest job)
 
-Our color classification uses hand-calibrated values and **will not work on your course as-is**. Lighting, sensor height, and the printed or painted colors all change the readings.
+Our color classification uses manually calibrated values and **will not work on your course as-is**. Lighting and sensor height change the readings.
 
 1. Mount the sensor at a fixed height from the surface (ours is about 1.25 mm) and keep it there. Any change in height shifts every reading.
-2. Run the color sensor test and record about 20 readings per color, then average them.
-3. Update the reference color table with your averaged values for each color on your course (white, black, green, blue, purple, pink, yellow, and so on).
-4. Update the clear-channel thresholds that separate black, floor, and white, since those are hard to tell apart from RGB ratios alone. Brightness (the clear channel) is what separates them.
-5. Re-check `MAX_DISTANCE`, the largest distance from a reference color before a reading is called Unknown. Too small and everything is Unknown, too large and colors get confused.
+2. Run the `ColorCalibrationTest`, record the average values, and update the `ColorMatching::COLOR_MAPPINGS` table
+3. Run the `ClearChannelColorTest` using black and brown and record the midpoints, input that as `ColorMatching::BLACK_BROWN_C_THRESHOLD` 
+4. Run `ColorClassificationTest` to check that all of your colors are properly identified.
+5. While running the `ColorClassificationTest`, tune `MAX_DISTANCE`, too large and fuzzy readings return an erroneous color, too small and everything returns as unknown.
 6. Recalibrate if the room lighting changes. Calibrating in the room where you will run is best.
-
-The sensor's integration time and gain are set in `ColorSensor`. If you change `INTEGRATION_TIME`, update `INTEGRATION_TIME_MS` to match, recalibrate, and keep `SETTLE_MS` at least 1.5–2x the integration time.
 
 ### 4. Sensors
 
-- **Temperature and humidity.** Change the pin in `Pins.h`. If you use a different sensor than the DHT11, replace the reads in `TemperatureSensor`.
-- **Turbidity.** The conversion from voltage to NTU uses a polynomial fitted to our sensor, and the board's ADC must be in 10-bit mode (0 to 1023). A different sensor, supply voltage, or board needs a new calibration in `TurbiditySensor`.
+- **Temperature humidity and Turbidity:** run the tests to verify that each sensor is returning proper readings.
 
 ### 5. Network and server (`WiFiConnection.h` and `Telemetry.h`)
 
-- **WiFi name and password (`WiFiConnection.h`).** Set `SSID` and `PASSWORD` to your network. Do not commit real credentials to a public repo.
-- **Server IP and port (`Telemetry.h`).** Set `ENDPOINT` to the machine that will receive the data. The IP is stored as four bytes so it can be a compile-time constant. If the server's IP changes (DHCP can do this), the rover will log "Unable to connect to server" forever.
+- **WiFi name and password (`WiFiConnection.h`).** Set `SSID` and `PASSWORD` to your network.
+- **Server IP and port (`Telemetry.h`).** Set `ENDPOINT` to the machine that will receive the data. If the server's IP changes (DHCP can do this), the rover will log "Unable to connect to server" forever.
 - **Team ID (`Telemetry.h`).** The handshake sent once per connection is `{"team_id": "<your id>"}` in `TEAM_ID_MSG`.
-- **JSON keys (`Telemetry.h`).** Check what key names your server expects in `serializeMeasurements()`. Our course example server spelled the turbidity key `turbility`, while our code sends `turbidity`. A mismatch means the value silently goes missing.
 - **Message interval (`Telemetry.h`).** `MESSAGE_INTERVAL_MS` controls how often samples are taken in the sending loop.
 
 ## Tests

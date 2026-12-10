@@ -1,5 +1,6 @@
 ﻿#ifndef H2_ROVER_PROJECT_WIFICONNECTION_H
 #define H2_ROVER_PROJECT_WIFICONNECTION_H
+
 #include <cstdint>
 
 /**
@@ -21,7 +22,7 @@ public:
 private:
     // WiFi credentials
     static constexpr const char* SSID = "TP-Link_85B4";
-    static constexpr const char* PASSWORD = "83528804";
+    static constexpr const char* PASSWORD = "123456789";
 
     /// Time that the WiFi retries connection until determining it failed
     static constexpr uint32_t WIFI_TIMEOUT_MS = 30000;
