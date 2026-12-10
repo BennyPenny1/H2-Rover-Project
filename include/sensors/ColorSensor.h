@@ -26,11 +26,8 @@ public:
      */
     ColorMatching::RawRgbc getReading();
 
-    /// Register setting for how long the sensor collects each color sample
-    static constexpr uint8_t INTEGRATION_TIME = TCS34725_INTEGRATIONTIME_50MS;
-
-    /// How long the sensor collects the color sample, in milliseconds (must match INTEGRATION_TIME)
-    static constexpr uint16_t INTEGRATION_TIME_MS = 50;
+    /// How long the sensor collects the color sample, in milliseconds
+    static constexpr uint8_t INTEGRATION_TIME_MS = TCS34725_INTEGRATIONTIME_50MS;
 
 private:
     Adafruit_TCS34725 _colorSensor;

@@ -25,9 +25,9 @@ public:
      *
      * @param leftPwm  Left motor pwm, -255 (full reverse) to 255 (full forward)
      * @param rightPwm Right motor pwm, -255 (full reverse) to 255 (full forward)
-     * @param timeMs How long to drive for
+     * @param timeMs How long to drive for, if 0, drive indefinitely
      */
-    void drive(int16_t leftPwm, int16_t rightPwm, uint16_t timeMs);
+    void drive(int16_t leftPwm, int16_t rightPwm, uint16_t timeMs = 0);
 
     /**
      * @brief Stops both motors

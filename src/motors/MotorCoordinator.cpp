@@ -45,8 +45,11 @@ void MotorCoordinator::drive(int16_t leftPwm, int16_t rightPwm, uint16_t timeMs)
         _rightMotor.stop();
     }
 
-    delay(timeMs);
-    stop();
+    if (timeMs > 0)
+    {
+        delay(timeMs);
+        stop();
+    }
 }
 
 void MotorCoordinator::stop()
